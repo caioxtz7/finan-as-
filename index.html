@@ -1,0 +1,2793 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinançasPro - Controle Financeiro Pessoal</title>
+    <!-- Tailwind CSS para estilização responsiva e moderna -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuração do Tailwind para suporte a Dark Mode via classe -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Fonte Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos customizados complementares */
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.5);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.8);
+        }
+        /* Animação suave para modais e notificações */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Notificação Toast Flutuante (Substitui alert()) -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Modal de Confirmação Personalizado (Substitui confirm()) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700 animate-fade-in">
+            <div class="flex items-center gap-3 text-rose-600 dark:text-rose-400 mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white" id="confirm-title">Confirmar ação</h3>
+            </div>
+            <p class="text-slate-600 dark:text-slate-300 text-sm mb-6" id="confirm-message">Tem certeza que deseja realizar esta ação?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">Cancelar</button>
+                <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Resumo WhatsApp -->
+    <div id="whatsapp-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700 animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">Resumo para WhatsApp</h3>
+                </div>
+                <button id="close-whatsapp-modal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <textarea id="whatsapp-text" rows="10" readonly class="w-full p-3 text-sm bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-mono text-slate-800 dark:text-slate-200 focus:outline-none mb-4"></textarea>
+            <div class="flex flex-wrap justify-end gap-2">
+                <button id="copy-whatsapp-btn" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 dark:hover:bg-slate-600 text-white rounded-xl text-sm font-medium transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                    Copiar Texto
+                </button>
+                <a id="direct-whatsapp-link" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-medium transition">
+                    Abrir WhatsApp
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cabeçalho Principal -->
+    <header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Logo -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-600/20">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-none">Finanças<span class="text-indigo-600 dark:text-indigo-400">Pro</span></h1>
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Gestão Pessoal Inteligente</span>
+                </div>
+            </div>
+
+            <!-- Ações de Exportação e Tema -->
+            <div class="flex items-center gap-2">
+                <!-- Botão Sincronizar / Código entre Dispositivos -->
+                <button id="btn-open-sync" title="Sincronizar dados entre dispositivos via Código ou QR Code" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-violet-50 text-violet-700 hover:bg-violet-100 dark:bg-violet-900/40 dark:text-violet-300 dark:hover:bg-violet-900/60 border border-violet-200/70 dark:border-violet-700/50 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
+                    <span class="hidden sm:inline">Sincronizar</span>
+                </button>
+
+                <!-- Botão Configurar Metas e Limites -->
+                <button id="btn-open-budgets" title="Configurar Metas e Limites por Categoria" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-900/40 dark:text-indigo-300 dark:hover:bg-indigo-900/60 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    <span class="hidden sm:inline">Metas & Limites</span>
+                </button>
+
+                <!-- Botão WhatsApp -->
+                <button id="btn-whatsapp" title="Gerar resumo para WhatsApp" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300 dark:hover:bg-emerald-900/50 transition">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+                    <span class="hidden md:inline">Resumo WhatsApp</span>
+                </button>
+
+                <!-- Dropdown Backup (CSV / JSON / Importar) -->
+                <div class="relative" id="backup-dropdown-container">
+                    <button id="btn-backup-menu" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        <span class="hidden sm:inline">Backup</span>
+                    </button>
+                    <div id="backup-menu" class="hidden absolute right-0 mt-2 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 py-1.5 z-40">
+                        <button id="btn-export-csv" class="w-full text-left px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2">
+                            <span>📊</span> Exportar Excel (CSV)
+                        </button>
+                        <button id="btn-export-json" class="w-full text-left px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2">
+                            <span>💾</span> Salvar Backup (JSON)
+                        </button>
+                        <label class="w-full text-left px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2 cursor-pointer">
+                            <span>📂</span> Restaurar JSON
+                            <input type="file" id="input-import-json" accept=".json" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Alternador de Tema (Claro / Escuro) -->
+                <button id="btn-theme-toggle" title="Alternar tema claro/escuro" class="p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600 transition">
+                    <!-- Ícone Sol (mostrado no modo escuro) -->
+                    <svg id="icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <!-- Ícone Lua (mostrado no modo claro) -->
+                    <svg id="icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Banner de Sincronização Automática Detectada na URL (?sync=...) -->
+    <div id="url-sync-banner" class="hidden bg-violet-600 text-white border-b border-violet-700 animate-fade-in">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-sm">
+                <span class="text-lg">📲</span>
+                <div>
+                    <p class="font-bold leading-tight">Código de sincronização detectado no link!</p>
+                    <p id="url-sync-summary" class="text-xs text-violet-100 mt-0.5">Carregando prévia dos dados...</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                <button type="button" id="btn-url-sync-merge" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 text-white transition">
+                    Mesclar Dados
+                </button>
+                <button type="button" id="btn-url-sync-replace" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-violet-700 hover:bg-violet-50 shadow-sm transition">
+                    Substituir Tudo
+                </button>
+                <button type="button" id="btn-url-sync-dismiss" title="Ignorar" class="p-1.5 rounded-lg text-violet-200 hover:text-white hover:bg-white/10 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Sincronização entre Dispositivos (Código & QR Code) -->
+    <div id="sync-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700 animate-fade-in max-h-[92vh] flex flex-col">
+            <!-- Cabeçalho Modal -->
+            <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-700">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-violet-100 dark:bg-violet-900/40 text-violet-600 dark:text-violet-400 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white leading-tight">Sincronizar Dispositivos</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Transfira suas contas e metas entre celular e computador sem nuvem.</p>
+                    </div>
+                </div>
+                <button type="button" id="close-sync-modal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Navegação de Abas -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl mt-4">
+                <button type="button" id="tab-sync-export" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 text-violet-600 dark:text-violet-400 shadow-sm transition flex items-center justify-center gap-1.5">
+                    <span>📤</span> Gerar Código deste Dispositivo
+                </button>
+                <button type="button" id="tab-sync-import" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center justify-center gap-1.5">
+                    <span>📥</span> Ler / Importar Código
+                </button>
+            </div>
+
+            <!-- Corpo Rolável -->
+            <div class="overflow-y-auto py-4 flex-1 space-y-4 pr-1">
+                <!-- ABA 1: GERAR CÓDIGO -->
+                <div id="panel-sync-export" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                        <!-- QR Code Nativo -->
+                        <div class="md:col-span-5 flex flex-col items-center justify-center p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700">
+                            <div id="sync-qr-container" class="w-44 h-44 bg-white p-2.5 rounded-xl shadow-sm flex items-center justify-center">
+                                <!-- SVG QR Code gerado localmente -->
+                            </div>
+                            <span id="sync-qr-caption" class="text-[11px] text-center text-slate-500 dark:text-slate-400 mt-2.5 font-medium">
+                                Aponte a câmera do outro aparelho
+                            </span>
+                        </div>
+
+                        <!-- Código Textual e Ações -->
+                        <div class="md:col-span-7 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <label for="sync-generated-code" class="text-xs font-semibold text-slate-700 dark:text-slate-300">Código Compacto (<span id="sync-stats-label">0 itens</span>)</label>
+                                <span id="sync-code-size" class="text-[11px] font-mono text-slate-400">0 chars</span>
+                            </div>
+                            <textarea id="sync-generated-code" rows="4" readonly class="w-full p-3 text-xs font-mono bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-200 focus:outline-none select-all break-all"></textarea>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <button type="button" id="btn-copy-sync-code" class="flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 text-white transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                                    Copiar Código
+                                </button>
+                                <button type="button" id="btn-copy-sync-link" class="flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-violet-600 hover:bg-violet-700 text-white shadow-sm transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+                                    Copiar Link Direto
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-amber-50/80 dark:bg-amber-900/20 border border-amber-200/70 dark:border-amber-800/40 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2">
+                        <span class="text-sm leading-none">💡</span>
+                        <p><strong>Dica:</strong> Se você abrir este arquivo localmente (<code>file://</code>) no celular, use o botão <strong>Copiar Código</strong> e cole na aba <em>"Ler / Importar Código"</em>. Se estiver hospedado online, o <strong>Link Direto</strong> ou <strong>QR Code</strong> abre e importa automaticamente!</p>
+                    </div>
+                </div>
+
+                <!-- ABA 2: LER / IMPORTAR CÓDIGO -->
+                <div id="panel-sync-import" class="hidden space-y-4">
+                    <!-- Ferramentas de Leitura (Câmera / Imagem QR) -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-start-qr-camera" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-violet-50 text-violet-700 hover:bg-violet-100 dark:bg-violet-900/40 dark:text-violet-300 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            Escanear QR com Câmera
+                        </button>
+                        <label class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-200 cursor-pointer transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            Ler Foto de QR Code
+                            <input type="file" id="input-qr-image" accept="image/*" class="hidden">
+                        </label>
+                    </div>
+
+                    <!-- Área da Câmera (Oculta até ativar) -->
+                    <div id="qr-camera-box" class="hidden relative rounded-2xl overflow-hidden bg-black border border-slate-700">
+                        <video id="qr-video-preview" class="w-full max-h-56 object-cover" playsinline muted></video>
+                        <div class="absolute inset-0 border-2 border-violet-500/60 pointer-events-none flex items-center justify-center">
+                            <div class="w-36 h-36 border-2 border-white rounded-xl shadow-lg"></div>
+                        </div>
+                        <button type="button" id="btn-stop-qr-camera" class="absolute top-2.5 right-2.5 px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-semibold shadow">
+                            Fechar Câmera
+                        </button>
+                    </div>
+
+                    <!-- Campo para colar o código -->
+                    <div>
+                        <label for="sync-import-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Cole aqui o código de sincronização (<code>FP1-...</code>) ou link completo:</label>
+                        <textarea id="sync-import-input" rows="4" placeholder="Cole o código começando com FP1-... aqui..."
+                            class="w-full p-3 text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-500 transition"></textarea>
+                    </div>
+
+                    <!-- Prévia da Validação do Código -->
+                    <div id="sync-import-preview" class="hidden p-4 rounded-xl border transition">
+                        <!-- Preenchido dinamicamente ao digitar/colar -->
+                    </div>
+
+                    <!-- Botões de Confirmação de Importação -->
+                    <div id="sync-import-actions" class="hidden flex-col sm:flex-row justify-end gap-2 pt-1">
+                        <button type="button" id="btn-sync-merge" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-900/40 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700 transition">
+                            ➕ Mesclar (Adicionar novos sem duplicar)
+                        </button>
+                        <button type="button" id="btn-sync-replace" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-violet-600 hover:bg-violet-700 text-white shadow-sm transition">
+                            🔄 Substituir Dados Atuais
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- 1) RESUMO FINANCEIRO (4 Cartões no Topo) -->
+        <section aria-label="Resumo Financeiro" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Cartão 1: Saldo Atual -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Saldo Atual (Efetivado)</span>
+                    <div class="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"></path></svg>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <p id="card-balance" class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">R$ 0,00</p>
+                    <p class="text-xs text-slate-400 mt-1" id="card-projected-balance">Previsto: R$ 0,00</p>
+                </div>
+            </div>
+
+            <!-- Cartão 2: Total de Receitas -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Total de Receitas</span>
+                    <div class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12"></path></svg>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <p id="card-income" class="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">R$ 0,00</p>
+                    <p class="text-xs text-slate-400 mt-1" id="card-income-sub">Entradas pagas no período</p>
+                </div>
+            </div>
+
+            <!-- Cartão 3: Total de Despesas -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Total de Despesas</span>
+                    <div class="p-2 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 13l-5 5m0 0l-5-5m5 5V6"></path></svg>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <p id="card-expense" class="text-2xl font-bold tracking-tight text-rose-600 dark:text-rose-400">R$ 0,00</p>
+                    <p class="text-xs text-slate-400 mt-1" id="card-expense-sub">Saídas pagas no período</p>
+                </div>
+            </div>
+
+            <!-- Cartão 4: Contas Pendentes a Pagar -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Contas a Pagar (Pendentes)</span>
+                    <div class="p-2 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <p id="card-pending" class="text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400">R$ 0,00</p>
+                    <p class="text-xs text-slate-400 mt-1" id="card-pending-count">0 contas aguardando pagamento</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1.5) SEÇÃO DE METAS MENSAIS E LIMITES POR CATEGORIA -->
+        <section aria-label="Metas Mensais e Orçamentos" class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                        Metas Mensais & Limites de Gastos
+                        <span id="budget-scope-badge" class="ml-1 px-2 py-0.5 text-[11px] font-medium rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Padrão Mensal</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Acompanhe o teto de gastos do mês, sua meta de economia e o limite por categoria.</p>
+                </div>
+                <button type="button" id="btn-edit-budgets-inline" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                    Configurar Metas
+                </button>
+            </div>
+
+            <!-- Cards de Meta Global (Teto de Despesas + Meta de Economia) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Orçamento Global de Despesas -->
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Orçamento Global de Despesas</span>
+                        <span id="global-budget-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Dentro do limite</span>
+                    </div>
+                    <div class="flex items-baseline justify-between">
+                        <div>
+                            <span id="global-spent-text" class="text-lg font-bold text-slate-900 dark:text-white">R$ 0,00</span>
+                            <span class="text-xs text-slate-400"> de <strong id="global-limit-text" class="font-semibold text-slate-600 dark:text-slate-300">R$ 0,00</strong></span>
+                        </div>
+                        <span id="global-percent-text" class="text-sm font-bold text-emerald-600 dark:text-emerald-400">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                        <div id="global-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                        <span id="global-remaining-text">Restam: R$ 0,00</span>
+                        <span id="global-alert-hint">Alerta em 80%</span>
+                    </div>
+                </div>
+
+                <!-- Meta de Economia (Saldo a Poupar no Mês) -->
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Meta de Economia Mensal</span>
+                        <span id="savings-goal-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">Em progresso</span>
+                    </div>
+                    <div class="flex items-baseline justify-between">
+                        <div>
+                            <span id="savings-current-text" class="text-lg font-bold text-slate-900 dark:text-white">R$ 0,00</span>
+                            <span class="text-xs text-slate-400"> meta <strong id="savings-target-text" class="font-semibold text-slate-600 dark:text-slate-300">R$ 0,00</strong></span>
+                        </div>
+                        <span id="savings-percent-text" class="text-sm font-bold text-indigo-600 dark:text-indigo-400">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                        <div id="savings-progress-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                        <span id="savings-remaining-text">Faltam: R$ 0,00 para a meta</span>
+                        <span>Receitas − Despesas</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grade de Limites por Categoria -->
+            <div>
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Limites por Categoria de Despesa</h3>
+                <div id="category-budgets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    <!-- Barras de progresso por categoria renderizadas via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Modal de Configuração de Metas e Limites -->
+        <div id="budgets-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700 animate-fade-in max-h-[90vh] flex flex-col">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-700">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Configurar Metas e Limites</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Defina tetos de gastos para evitar estourar seu orçamento.</p>
+                    </div>
+                    <button type="button" id="close-budgets-modal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <form id="budgets-form" class="overflow-y-auto py-4 space-y-5 pr-1 flex-1">
+                    <!-- Escopo de Aplicação (Padrão vs Mês Específico) -->
+                    <div class="p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <span class="text-xs font-bold text-indigo-900 dark:text-indigo-200 block">Aplicar configuração para:</span>
+                            <span class="text-[11px] text-indigo-700/80 dark:text-indigo-300/80" id="budget-scope-desc">Todos os meses (padrão geral)</span>
+                        </div>
+                        <select id="budget-scope-select" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-700 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="default">🌐 Padrão (Todos os meses)</option>
+                            <option value="month" id="budget-scope-month-opt">📅 Apenas o mês filtrado</option>
+                        </select>
+                    </div>
+
+                    <!-- Metas Globais -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="input-global-limit" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Orçamento Máximo de Despesas (R$)</label>
+                            <input type="number" id="input-global-limit" step="0.01" min="0" placeholder="Ex: 3000,00"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <span class="text-[11px] text-slate-400">Deixe 0 para desativar o limite global.</span>
+                        </div>
+                        <div>
+                            <label for="input-savings-goal" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Meta de Economia / Saldo (R$)</label>
+                            <input type="number" id="input-savings-goal" step="0.01" min="0" placeholder="Ex: 1000,00"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <span class="text-[11px] text-slate-400">Quanto você deseja poupar no mês.</span>
+                        </div>
+                    </div>
+
+                    <!-- Limites por Categoria -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Limites por Categoria de Despesa (R$)</label>
+                            <button type="button" id="btn-sum-categories-to-global" class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                                Somar categorias no orçamento global
+                            </button>
+                        </div>
+                        <div id="modal-category-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- Inputs dinâmicos por categoria -->
+                        </div>
+                    </div>
+                </form>
+
+                <div class="pt-4 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
+                    <button type="button" id="btn-clear-month-override" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline">
+                        Remover regra específica deste mês
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" id="cancel-budgets-modal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">Cancelar</button>
+                        <button type="submit" form="budgets-form" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">Salvar Metas</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grid Intermediário: Formulário Rápido + Gráfico de Despesas por Categoria -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- 2) FORMULÁRIO RÁPIDO DE LANÇAMENTOS (7 colunas no desktop) -->
+            <section class="lg:col-span-7 bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 id="form-title" class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                        Novo Lançamento
+                    </h2>
+                    <button type="button" id="btn-cancel-edit" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline">
+                        Cancelar edição
+                    </button>
+                </div>
+
+                <form id="transaction-form" class="space-y-4">
+                    <input type="hidden" id="edit-id" value="">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                        <!-- Descrição -->
+                        <div class="sm:col-span-7">
+                            <label for="desc" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Descrição *</label>
+                            <input type="text" id="desc" required placeholder="Ex: Aluguel, Supermercado, Salário..."
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        </div>
+
+                        <!-- Valor (R$) -->
+                        <div class="sm:col-span-5">
+                            <label for="amount" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Valor (R$) *</label>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-2.5 text-sm text-slate-400 font-medium">R$</span>
+                                <input type="number" id="amount" step="0.01" min="0.01" required placeholder="0,00"
+                                    class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Tipo -->
+                        <div>
+                            <label for="type" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Tipo</label>
+                            <select id="type" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                                <option value="expense">🔴 Despesa (Saída)</option>
+                                <option value="income">🟢 Receita (Entrada)</option>
+                            </select>
+                        </div>
+
+                        <!-- Categoria -->
+                        <div>
+                            <label for="category" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Categoria</label>
+                            <select id="category" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                                <option value="Moradia">🏠 Moradia</option>
+                                <option value="Alimentação">🍔 Alimentação</option>
+                                <option value="Transporte">🚗 Transporte</option>
+                                <option value="Saúde">🩺 Saúde</option>
+                                <option value="Contas/Fixas">📄 Contas/Fixas</option>
+                                <option value="Lazer">🎉 Lazer</option>
+                                <option value="Vendas/Trabalho">💼 Vendas/Trabalho</option>
+                                <option value="Outros">📦 Outros</option>
+                            </select>
+                        </div>
+
+                        <!-- Data de Vencimento -->
+                        <div>
+                            <label for="dueDate" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Vencimento / Data *</label>
+                            <input type="date" id="dueDate" required
+                                class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        </div>
+
+                        <!-- Status -->
+                        <div>
+                            <label for="status" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Status</label>
+                            <select id="status" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                                <option value="pending">⏳ Pendente</option>
+                                <option value="paid">✅ Pago</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 flex justify-end">
+                        <button type="submit" id="btn-submit-form" class="w-full sm:w-auto px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm rounded-xl shadow-sm shadow-indigo-600/20 transition flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                            <span>Adicionar Lançamento</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- 4) GRÁFICO VISUAL DE DESPESAS POR CATEGORIA (5 colunas no desktop) -->
+            <section class="lg:col-span-5 bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                        Despesas por Categoria
+                    </h2>
+                    <span id="chart-period-label" class="text-xs font-medium text-slate-400">Todos os meses</span>
+                </div>
+
+                <!-- Container do Gráfico SVG + Legenda -->
+                <div id="chart-container" class="flex-1 flex flex-col sm:flex-row items-center justify-center gap-6 py-2">
+                    <!-- Gráfico Donut SVG Nativo -->
+                    <div class="relative w-40 h-40 flex-shrink-0">
+                        <svg id="category-donut-svg" viewBox="0 0 100 100" class="w-full h-full -rotate-90 transform">
+                            <!-- Círculo de fundo -->
+                            <circle cx="50" cy="50" r="38" fill="transparent" stroke="currentColor" stroke-width="14" class="text-slate-100 dark:text-slate-700"></circle>
+                            <!-- Segmentos dinâmicos inseridos via JS -->
+                            <g id="donut-segments"></g>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                            <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Total Saídas</span>
+                            <span id="chart-total-value" class="text-xs font-bold text-slate-800 dark:text-white mt-0.5">R$ 0,00</span>
+                        </div>
+                    </div>
+
+                    <!-- Legenda Detalhada -->
+                    <div id="chart-legend" class="w-full space-y-2 text-xs max-h-44 overflow-y-auto pr-1">
+                        <!-- Itens da legenda gerados via JS -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- 3) LISTA DE TRANSAÇÕES COM FILTROS E AÇÕES -->
+        <section class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+            <!-- Barra de Filtros -->
+            <div class="p-5 border-b border-slate-200 dark:border-slate-700 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white">Histórico de Contas e Lançamentos</h2>
+
+                    <!-- Abas de Status -->
+                    <div class="inline-flex p-1 bg-slate-100 dark:bg-slate-900 rounded-xl self-start">
+                        <button type="button" data-filter-status="all" class="status-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm transition">
+                            Todas
+                        </button>
+                        <button type="button" data-filter-status="pending" class="status-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                            Pendentes
+                        </button>
+                        <button type="button" data-filter-status="paid" class="status-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                            Pagas
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filtros de Busca e Mês -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div class="sm:col-span-6 relative">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <input type="text" id="filter-search" placeholder="Buscar por descrição ou categoria..."
+                            class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                    </div>
+
+                    <div class="sm:col-span-4 flex items-center gap-2">
+                        <input type="month" id="filter-month" title="Filtrar por mês"
+                            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        <button type="button" id="btn-clear-month" title="Mostrar todos os meses" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 text-xs font-medium whitespace-nowrap transition">
+                            Todos meses
+                        </button>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <select id="filter-type" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                            <option value="all">Todos Tipos</option>
+                            <option value="expense">Só Despesas</option>
+                            <option value="income">Só Receitas</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabela Responsiva -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50/80 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">
+                            <th class="py-3.5 px-4">Status</th>
+                            <th class="py-3.5 px-4">Descrição</th>
+                            <th class="py-3.5 px-4">Categoria</th>
+                            <th class="py-3.5 px-4">Vencimento</th>
+                            <th class="py-3.5 px-4 text-right">Valor</th>
+                            <th class="py-3.5 px-4 text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-tbody" class="divide-y divide-slate-100 dark:divide-slate-700/70 text-sm">
+                        <!-- Linhas geradas dinamicamente via JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Estado Vazio -->
+            <div id="empty-state" class="hidden py-12 px-4 text-center">
+                <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-400 mx-auto flex items-center justify-center mb-3">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                </div>
+                <p class="text-slate-600 dark:text-slate-300 font-medium text-sm">Nenhum lançamento encontrado</p>
+                <p class="text-slate-400 text-xs mt-1">Adicione uma nova conta acima ou ajuste os filtros de busca.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p>FinançasPro &copy; 2026 — Seus dados são salvos automaticamente neste navegador.</p>
+        <button id="btn-reset-demo" class="text-indigo-500 hover:underline">Restaurar dados de exemplo</button>
+    </footer>
+
+    <!-- Lógica Completa da Aplicação -->
+    <script>
+        /**
+         * ESTADO GLOBAL E CONFIGURAÇÕES
+         */
+        const STORAGE_KEY = 'financas_pro_transactions_v1';
+        const BUDGETS_KEY = 'financas_pro_budgets_v1';
+        const THEME_KEY = 'financas_pro_theme_v1';
+
+        let transactions = [];
+        let budgetsData = {
+            default: {
+                globalLimit: 3200,
+                savingsGoal: 1200,
+                categories: {
+                    'Moradia': 1600,
+                    'Alimentação': 750,
+                    'Transporte': 400,
+                    'Saúde': 300,
+                    'Contas/Fixas': 350,
+                    'Lazer': 300,
+                    'Outros': 200
+                }
+            },
+            monthly: {} // Ex: { '2026-12': { globalLimit: ..., savingsGoal: ..., categories: {...} } }
+        };
+        let currentStatusFilter = 'all'; // 'all' | 'pending' | 'paid'
+
+        // Paleta de cores para as categorias no gráfico e badges
+        const CATEGORY_CONFIG = {
+            'Moradia': { color: '#6366f1', icon: '🏠' },         // Indigo
+            'Alimentação': { color: '#f59e0b', icon: '🍔' },     // Amber
+            'Transporte': { color: '#06b6d4', icon: '🚗' },      // Cyan
+            'Saúde': { color: '#ef4444', icon: '🩺' },           // Red
+            'Contas/Fixas': { color: '#0ea5e9', icon: '📄' },    // Sky
+            'Lazer': { color: '#ec4899', icon: '🎉' },           // Pink
+            'Vendas/Trabalho': { color: '#10b981', icon: '💼' }, // Emerald
+            'Outros': { color: '#8b5cf6', icon: '📦' }           // Violet
+        };
+
+        // Categorias de despesa elegíveis para limites mensais
+        const EXPENSE_CATEGORIES = ['Moradia', 'Alimentação', 'Transporte', 'Saúde', 'Contas/Fixas', 'Lazer', 'Outros'];
+
+        /**
+         * UTILITÁRIOS DE FORMATAÇÃO
+         */
+        function formatCurrency(value) {
+            return Number(value).toLocaleString('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            });
+        }
+
+        function formatDateBR(isoDate) {
+            if (!isoDate) return '-';
+            const [year, month, day] = isoDate.split('-');
+            return `${day}/${month}/${year}`;
+        }
+
+        function getTodayISO() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000;
+            return new Date(now - offset).toISOString().split('T')[0];
+        }
+
+        function getCurrentMonthISO() {
+            return getTodayISO().slice(0, 7); // YYYY-MM
+        }
+
+        function isOverdue(isoDate, status) {
+            if (status === 'paid') return false;
+            return isoDate < getTodayISO();
+        }
+
+        /**
+         * SISTEMA DE NOTIFICAÇÕES (TOAST) E MODAL DE CONFIRMAÇÃO
+         */
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success'
+                ? 'bg-slate-900 dark:bg-emerald-600 text-white'
+                : 'bg-rose-600 text-white';
+
+            toast.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 pointer-events-auto animate-fade-in`;
+            toast.innerHTML = `
+                <span>${type === 'success' ? '✓' : '⚠'}</span>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.style.transition = 'all 0.2s ease';
+                setTimeout(() => toast.remove(), 200);
+            }, 3000);
+        }
+
+        function showConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            document.getElementById('confirm-cancel-btn').onclick = cleanup;
+            document.getElementById('confirm-ok-btn').onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+        }
+
+        /**
+         * ARMAZENAMENTO LOCAL (LOCALSTORAGE) E DADOS INICIAIS
+         */
+        function getDefaultSeedData() {
+            const currentMonth = getCurrentMonthISO();
+            return [
+                {
+                    id: 'seed-1',
+                    description: 'Salário Mensal',
+                    amount: 4500.00,
+                    type: 'income',
+                    category: 'Vendas/Trabalho',
+                    dueDate: `${currentMonth}-05`,
+                    status: 'paid'
+                },
+                {
+                    id: 'seed-2',
+                    description: 'Aluguel + Condomínio',
+                    amount: 1450.00,
+                    type: 'expense',
+                    category: 'Moradia',
+                    dueDate: `${currentMonth}-10`,
+                    status: 'paid'
+                },
+                {
+                    id: 'seed-3',
+                    description: 'Supermercado do Mês',
+                    amount: 680.50,
+                    type: 'expense',
+                    category: 'Alimentação',
+                    dueDate: `${currentMonth}-15`,
+                    status: 'pending'
+                },
+                {
+                    id: 'seed-4',
+                    description: 'Conta de Energia Elétrica',
+                    amount: 215.90,
+                    type: 'expense',
+                    category: 'Moradia',
+                    dueDate: `${currentMonth}-20`,
+                    status: 'pending'
+                },
+                {
+                    id: 'seed-5',
+                    description: 'Combustível / Transporte',
+                    amount: 320.00,
+                    type: 'expense',
+                    category: 'Transporte',
+                    dueDate: `${currentMonth}-12`,
+                    status: 'paid'
+                }
+            ];
+        }
+
+        function loadTransactions() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    transactions = JSON.parse(raw);
+                } else {
+                    transactions = getDefaultSeedData();
+                    saveTransactions();
+                }
+            } catch (e) {
+                console.error('Erro ao ler localStorage:', e);
+                transactions = [];
+            }
+        }
+
+        function saveTransactions() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+            } catch (e) {
+                showToast('Erro ao salvar dados no navegador.', 'error');
+            }
+        }
+
+        function loadBudgets() {
+            try {
+                const raw = localStorage.getItem(BUDGETS_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.default) {
+                        budgetsData = {
+                            default: {
+                                globalLimit: Number(parsed.default.globalLimit) || 0,
+                                savingsGoal: Number(parsed.default.savingsGoal) || 0,
+                                categories: { ...budgetsData.default.categories, ...(parsed.default.categories || {}) }
+                            },
+                            monthly: parsed.monthly || {}
+                        };
+                    }
+                } else {
+                    saveBudgets();
+                }
+            } catch (e) {
+                console.error('Erro ao ler metas do localStorage:', e);
+            }
+        }
+
+        function saveBudgets() {
+            try {
+                localStorage.setItem(BUDGETS_KEY, JSON.stringify(budgetsData));
+            } catch (e) {
+                showToast('Erro ao salvar metas no navegador.', 'error');
+            }
+        }
+
+        function getActiveBudgetConfig() {
+            const monthFilter = document.getElementById('filter-month').value;
+            if (monthFilter && budgetsData.monthly && budgetsData.monthly[monthFilter]) {
+                return {
+                    config: budgetsData.monthly[monthFilter],
+                    isCustomMonth: true,
+                    monthKey: monthFilter
+                };
+            }
+            return {
+                config: budgetsData.default,
+                isCustomMonth: false,
+                monthKey: monthFilter || null
+            };
+        }
+
+        /**
+         * FILTRAGEM DE DADOS
+         */
+        function getFilteredTransactions() {
+            const searchQuery = document.getElementById('filter-search').value.trim().toLowerCase();
+            const monthFilter = document.getElementById('filter-month').value; // YYYY-MM ou ""
+            const typeFilter = document.getElementById('filter-type').value;
+
+            return transactions
+                .filter(item => {
+                    // Filtro de Status (Abas)
+                    if (currentStatusFilter !== 'all' && item.status !== currentStatusFilter) {
+                        return false;
+                    }
+                    // Filtro de Mês
+                    if (monthFilter && !item.dueDate.startsWith(monthFilter)) {
+                        return false;
+                    }
+                    // Filtro de Tipo
+                    if (typeFilter !== 'all' && item.type !== typeFilter) {
+                        return false;
+                    }
+                    // Filtro de Busca Textual
+                    if (searchQuery) {
+                        const matchDesc = item.description.toLowerCase().includes(searchQuery);
+                        const matchCat = item.category.toLowerCase().includes(searchQuery);
+                        if (!matchDesc && !matchCat) return false;
+                    }
+                    return true;
+                })
+                .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+        }
+
+        // Retorna todas as transações do mês selecionado (ignorando filtro de status/busca para os KPIs e Gráfico)
+        function getPeriodTransactions() {
+            const monthFilter = document.getElementById('filter-month').value;
+            if (!monthFilter) return transactions;
+            return transactions.filter(t => t.dueDate.startsWith(monthFilter));
+        }
+
+        /**
+         * ATUALIZAÇÃO DOS CARTÕES DE RESUMO (KPIs)
+         */
+        function updateDashboardCards() {
+            const periodItems = getPeriodTransactions();
+
+            let paidIncome = 0;
+            let totalIncome = 0;
+            let paidExpense = 0;
+            let totalExpense = 0;
+            let pendingExpense = 0;
+            let pendingCount = 0;
+
+            periodItems.forEach(item => {
+                const val = Number(item.amount) || 0;
+                if (item.type === 'income') {
+                    totalIncome += val;
+                    if (item.status === 'paid') paidIncome += val;
+                } else {
+                    totalExpense += val;
+                    if (item.status === 'paid') {
+                        paidExpense += val;
+                    } else {
+                        pendingExpense += val;
+                        pendingCount++;
+                    }
+                }
+            });
+
+            const currentBalance = paidIncome - paidExpense;
+            const projectedBalance = totalIncome - totalExpense;
+
+            // Atualiza DOM
+            const balanceEl = document.getElementById('card-balance');
+            balanceEl.textContent = formatCurrency(currentBalance);
+            balanceEl.className = `text-2xl font-bold tracking-tight ${
+                currentBalance >= 0
+                    ? 'text-slate-900 dark:text-white'
+                    : 'text-rose-600 dark:text-rose-400'
+            }`;
+
+            document.getElementById('card-projected-balance').textContent = `Previsto (c/ pendentes): ${formatCurrency(projectedBalance)}`;
+            document.getElementById('card-income').textContent = formatCurrency(paidIncome);
+            document.getElementById('card-income-sub').textContent = `Total previsto: ${formatCurrency(totalIncome)}`;
+
+            document.getElementById('card-expense').textContent = formatCurrency(paidExpense);
+            document.getElementById('card-expense-sub').textContent = `Total previsto: ${formatCurrency(totalExpense)}`;
+
+            document.getElementById('card-pending').textContent = formatCurrency(pendingExpense);
+            document.getElementById('card-pending-count').textContent =
+                pendingCount === 1
+                    ? '1 conta aguardando pagamento'
+                    : `${pendingCount} contas aguardando pagamento`;
+        }
+
+        /**
+         * GRÁFICO SVG NATIVO DE DESPESAS POR CATEGORIA
+         */
+        function renderCategoryChart() {
+            const periodItems = getPeriodTransactions();
+            const expenses = periodItems.filter(t => t.type === 'expense');
+
+            const monthFilter = document.getElementById('filter-month').value;
+            document.getElementById('chart-period-label').textContent = monthFilter
+                ? `Mês: ${monthFilter.split('-')[1]}/${monthFilter.split('-')[0]}`
+                : 'Todos os meses';
+
+            const totalsByCategory = {};
+            let totalExpenses = 0;
+
+            expenses.forEach(item => {
+                const val = Number(item.amount) || 0;
+                totalsByCategory[item.category] = (totalsByCategory[item.category] || 0) + val;
+                totalExpenses += val;
+            });
+
+            document.getElementById('chart-total-value').textContent = formatCurrency(totalExpenses);
+
+            const segmentsGroup = document.getElementById('donut-segments');
+            const legendContainer = document.getElementById('chart-legend');
+            segmentsGroup.innerHTML = '';
+            legendContainer.innerHTML = '';
+
+            if (totalExpenses === 0) {
+                legendContainer.innerHTML = `
+                    <div class="text-center sm:text-left text-slate-400 py-4">
+                        Nenhuma despesa registrada neste período.
+                    </div>
+                `;
+                return;
+            }
+
+            // Ordenar categorias da maior para a menor despesa
+            const sortedCategories = Object.entries(totalsByCategory)
+                .sort((a, b) => b[1] - a[1]);
+
+            const radius = 38;
+            const circumference = 2 * Math.PI * radius; // ~238.76
+            let cumulativePercent = 0;
+
+            sortedCategories.forEach(([catName, catAmount]) => {
+                const percent = catAmount / totalExpenses;
+                const strokeDasharray = `${percent * circumference} ${circumference}`;
+                const strokeDashoffset = -cumulativePercent * circumference;
+                const config = CATEGORY_CONFIG[catName] || { color: '#94a3b8', icon: '📌' };
+
+                // Criar arco SVG
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', '50');
+                circle.setAttribute('cy', '50');
+                circle.setAttribute('r', radius.toString());
+                circle.setAttribute('fill', 'transparent');
+                circle.setAttribute('stroke', config.color);
+                circle.setAttribute('stroke-width', '14');
+                circle.setAttribute('stroke-dasharray', strokeDasharray);
+                circle.setAttribute('stroke-dashoffset', strokeDashoffset.toString());
+                circle.classList.add('transition-all', 'duration-500');
+                segmentsGroup.appendChild(circle);
+
+                cumulativePercent += percent;
+
+                // Criar item na legenda
+                const pctFormatted = Math.round(percent * 100);
+                const legendItem = document.createElement('div');
+                legendItem.className = 'flex items-center justify-between gap-2 p-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700/50 transition';
+                legendItem.innerHTML = `
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background-color: ${config.color}"></span>
+                        <span class="truncate text-slate-700 dark:text-slate-200 font-medium">${config.icon} ${catName}</span>
+                    </div>
+                    <div class="flex items-center gap-2 flex-shrink-0">
+                        <span class="font-semibold text-slate-800 dark:text-slate-100">${formatCurrency(catAmount)}</span>
+                        <span class="text-[11px] text-slate-400 w-8 text-right">${pctFormatted}%</span>
+                    </div>
+                `;
+                legendContainer.appendChild(legendItem);
+            });
+        }
+
+        /**
+         * RENDERIZAÇÃO DA LISTA DE TRANSAÇÕES
+         */
+        function renderTransactionsTable() {
+            const tbody = document.getElementById('transactions-tbody');
+            const emptyState = document.getElementById('empty-state');
+            const filtered = getFilteredTransactions();
+
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            filtered.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition group';
+
+                const isPaid = item.status === 'paid';
+                const overdue = isOverdue(item.dueDate, item.status);
+                const catInfo = CATEGORY_CONFIG[item.category] || { icon: '📌' };
+
+                // Badge de Status clicável (1 clique para marcar como Pago/Pendente)
+                let statusBadge = '';
+                if (isPaid) {
+                    statusBadge = `
+                        <button onclick="toggleTransactionStatus('${item.id}')" title="Clique para marcar como Pendente"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-900/40 dark:text-emerald-300 transition">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            Pago
+                        </button>
+                    `;
+                } else if (overdue) {
+                    statusBadge = `
+                        <button onclick="toggleTransactionStatus('${item.id}')" title="Conta vencida! Clique para marcar como Pago"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-900/40 dark:text-rose-300 transition">
+                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
+                            Vencida
+                        </button>
+                    `;
+                } else {
+                    statusBadge = `
+                        <button onclick="toggleTransactionStatus('${item.id}')" title="Clique para marcar como Pago"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-900/40 dark:text-amber-300 transition">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                            Pendente
+                        </button>
+                    `;
+                }
+
+                const amountClass = item.type === 'income'
+                    ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+                    : 'text-rose-600 dark:text-rose-400 font-semibold';
+                const amountPrefix = item.type === 'income' ? '+' : '-';
+
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        ${statusBadge}
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-medium text-slate-900 dark:text-white ${isPaid ? 'line-through opacity-70' : ''}">
+                            ${escapeHTML(item.description)}
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-700/70 text-slate-700 dark:text-slate-300">
+                            ${catInfo.icon} ${escapeHTML(item.category)}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap text-xs ${overdue ? 'text-rose-600 dark:text-rose-400 font-semibold' : 'text-slate-500 dark:text-slate-400'}">
+                        ${formatDateBR(item.dueDate)}
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap text-right ${amountClass}">
+                        ${amountPrefix} ${formatCurrency(item.amount)}
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap text-center">
+                        <div class="inline-flex items-center justify-center gap-1">
+                            ${!isPaid ? `
+                                <button onclick="toggleTransactionStatus('${item.id}')" title="Marcar como Pago"
+                                    class="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-900/30 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                </button>
+                            ` : ''}
+                            <button onclick="startEditTransaction('${item.id}')" title="Editar lançamento"
+                                class="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:text-slate-400 dark:hover:text-indigo-400 dark:hover:bg-indigo-900/30 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                            </button>
+                            <button onclick="deleteTransaction('${item.id}')" title="Excluir lançamento"
+                                class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-900/30 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function refreshUI() {
+            updateDashboardCards();
+            renderBudgetsSection();
+            renderCategoryChart();
+            renderTransactionsTable();
+        }
+
+        /**
+         * RENDERIZAÇÃO DAS METAS MENSAIS E LIMITES POR CATEGORIA
+         */
+        function getProgressVisualState(percent) {
+            if (percent >= 100) {
+                return {
+                    barColor: 'bg-rose-500',
+                    textColor: 'text-rose-600 dark:text-rose-400',
+                    badgeClass: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
+                    badgeText: 'Limite Estourado!'
+                };
+            }
+            if (percent >= 80) {
+                return {
+                    barColor: 'bg-amber-500',
+                    textColor: 'text-amber-600 dark:text-amber-400',
+                    badgeClass: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+                    badgeText: 'Atenção (80%+)'
+                };
+            }
+            return {
+                barColor: 'bg-emerald-500',
+                textColor: 'text-emerald-600 dark:text-emerald-400',
+                badgeClass: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+                badgeText: 'Dentro do limite'
+            };
+        }
+
+        function renderBudgetsSection() {
+            const periodItems = getPeriodTransactions();
+            const { config, isCustomMonth, monthKey } = getActiveBudgetConfig();
+
+            // Atualiza badge de escopo (Padrão vs Mês específico)
+            const scopeBadge = document.getElementById('budget-scope-badge');
+            if (isCustomMonth && monthKey) {
+                const [y, m] = monthKey.split('-');
+                scopeBadge.textContent = `Regra Exclusiva: ${m}/${y}`;
+                scopeBadge.className = 'ml-1 px-2 py-0.5 text-[11px] font-semibold rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300';
+            } else if (monthKey) {
+                const [y, m] = monthKey.split('-');
+                scopeBadge.textContent = `Padrão Mensal (${m}/${y})`;
+                scopeBadge.className = 'ml-1 px-2 py-0.5 text-[11px] font-medium rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300';
+            } else {
+                scopeBadge.textContent = 'Visão Geral (Todos os meses)';
+                scopeBadge.className = 'ml-1 px-2 py-0.5 text-[11px] font-medium rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300';
+            }
+
+            // Calcula totais do período (considerando todas as despesas lançadas no período: pagas + pendentes)
+            let totalExpenses = 0;
+            let totalIncome = 0;
+            const spentByCategory = {};
+
+            periodItems.forEach(item => {
+                const val = Number(item.amount) || 0;
+                if (item.type === 'expense') {
+                    totalExpenses += val;
+                    spentByCategory[item.category] = (spentByCategory[item.category] || 0) + val;
+                } else {
+                    totalIncome += val;
+                }
+            });
+
+            // 1. Orçamento Global de Despesas
+            const globalLimit = Number(config.globalLimit) || 0;
+            const globalBadge = document.getElementById('global-budget-badge');
+            const globalBar = document.getElementById('global-progress-bar');
+            const globalPercentEl = document.getElementById('global-percent-text');
+            const globalRemainingEl = document.getElementById('global-remaining-text');
+
+            document.getElementById('global-spent-text').textContent = formatCurrency(totalExpenses);
+            document.getElementById('global-limit-text').textContent = globalLimit > 0 ? formatCurrency(globalLimit) : 'Sem limite';
+
+            if (globalLimit > 0) {
+                const rawPct = (totalExpenses / globalLimit) * 100;
+                const pctRounded = Math.round(rawPct);
+                const state = getProgressVisualState(rawPct);
+                const remaining = globalLimit - totalExpenses;
+
+                globalBar.style.width = `${Math.min(rawPct, 100)}%`;
+                globalBar.className = `h-full ${state.barColor} rounded-full transition-all duration-500`;
+                globalPercentEl.textContent = `${pctRounded}%`;
+                globalPercentEl.className = `text-sm font-bold ${state.textColor}`;
+                globalBadge.textContent = state.badgeText;
+                globalBadge.className = `px-2 py-0.5 rounded-full text-[11px] font-semibold ${state.badgeClass}`;
+
+                if (remaining >= 0) {
+                    globalRemainingEl.textContent = `Restam: ${formatCurrency(remaining)} para gastar`;
+                    globalRemainingEl.className = 'text-slate-500 dark:text-slate-400';
+                } else {
+                    globalRemainingEl.textContent = `Excedido em: ${formatCurrency(Math.abs(remaining))}`;
+                    globalRemainingEl.className = 'text-rose-600 dark:text-rose-400 font-semibold';
+                }
+            } else {
+                globalBar.style.width = '0%';
+                globalBar.className = 'h-full bg-slate-400 rounded-full transition-all duration-500';
+                globalPercentEl.textContent = '—';
+                globalPercentEl.className = 'text-sm font-bold text-slate-400';
+                globalBadge.textContent = 'Não definido';
+                globalBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300';
+                globalRemainingEl.textContent = 'Clique em "Configurar Metas" para definir';
+                globalRemainingEl.className = 'text-slate-400';
+            }
+
+            // 2. Meta de Economia Mensal (Saldo Previsto = Receitas - Despesas)
+            const savingsGoal = Number(config.savingsGoal) || 0;
+            const currentSavings = totalIncome - totalExpenses;
+            const savingsBadge = document.getElementById('savings-goal-badge');
+            const savingsBar = document.getElementById('savings-progress-bar');
+            const savingsPercentEl = document.getElementById('savings-percent-text');
+            const savingsRemainingEl = document.getElementById('savings-remaining-text');
+
+            document.getElementById('savings-current-text').textContent = formatCurrency(currentSavings);
+            document.getElementById('savings-target-text').textContent = savingsGoal > 0 ? formatCurrency(savingsGoal) : 'Não definida';
+
+            if (savingsGoal > 0) {
+                const rawSavingsPct = Math.max(0, (currentSavings / savingsGoal) * 100);
+                const pctSavingsRounded = Math.round(rawSavingsPct);
+                const missing = savingsGoal - currentSavings;
+
+                savingsBar.style.width = `${Math.min(rawSavingsPct, 100)}%`;
+                savingsPercentEl.textContent = `${pctSavingsRounded}%`;
+
+                if (currentSavings >= savingsGoal) {
+                    savingsBar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-500';
+                    savingsPercentEl.className = 'text-sm font-bold text-emerald-600 dark:text-emerald-400';
+                    savingsBadge.textContent = 'Meta Atingida! 🎉';
+                    savingsBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300';
+                    savingsRemainingEl.textContent = `Superou a meta em ${formatCurrency(currentSavings - savingsGoal)}`;
+                    savingsRemainingEl.className = 'text-emerald-600 dark:text-emerald-400 font-medium';
+                } else if (currentSavings < 0) {
+                    savingsBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-500';
+                    savingsPercentEl.className = 'text-sm font-bold text-rose-600 dark:text-rose-400';
+                    savingsBadge.textContent = 'Saldo Negativo';
+                    savingsBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300';
+                    savingsRemainingEl.textContent = `Faltam: ${formatCurrency(missing)} para a meta`;
+                    savingsRemainingEl.className = 'text-rose-600 dark:text-rose-400';
+                } else {
+                    savingsBar.className = 'h-full bg-indigo-500 rounded-full transition-all duration-500';
+                    savingsPercentEl.className = 'text-sm font-bold text-indigo-600 dark:text-indigo-400';
+                    savingsBadge.textContent = 'Em progresso';
+                    savingsBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300';
+                    savingsRemainingEl.textContent = `Faltam: ${formatCurrency(missing)} para a meta`;
+                    savingsRemainingEl.className = 'text-slate-500 dark:text-slate-400';
+                }
+            } else {
+                savingsBar.style.width = '0%';
+                savingsPercentEl.textContent = '—';
+                savingsPercentEl.className = 'text-sm font-bold text-slate-400';
+                savingsBadge.textContent = 'Não definida';
+                savingsBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300';
+                savingsRemainingEl.textContent = 'Configure uma meta de economia';
+                savingsRemainingEl.className = 'text-slate-400';
+            }
+
+            // 3. Limites por Categoria
+            const grid = document.getElementById('category-budgets-grid');
+            grid.innerHTML = '';
+
+            EXPENSE_CATEGORIES.forEach(catName => {
+                const limit = Number(config.categories?.[catName]) || 0;
+                const spent = spentByCategory[catName] || 0;
+                const catInfo = CATEGORY_CONFIG[catName] || { icon: '📌', color: '#6366f1' };
+
+                // Exibe categorias que têm limite configurado OU tiveram gastos no período
+                if (limit === 0 && spent === 0) return;
+
+                const card = document.createElement('div');
+                card.className = 'p-3.5 rounded-xl bg-slate-50/90 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-700/80 flex flex-col justify-between gap-2';
+
+                if (limit > 0) {
+                    const rawPct = (spent / limit) * 100;
+                    const pctRounded = Math.round(rawPct);
+                    const state = getProgressVisualState(rawPct);
+                    const remaining = limit - spent;
+
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${catInfo.icon} ${catName}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${state.badgeClass}">${pctRounded}%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                            <div class="h-full ${state.barColor} rounded-full transition-all duration-500" style="width: ${Math.min(rawPct, 100)}%"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="text-slate-600 dark:text-slate-300 font-medium">${formatCurrency(spent)} <span class="text-slate-400">/ ${formatCurrency(limit)}</span></span>
+                            <span class="${remaining >= 0 ? 'text-slate-500 dark:text-slate-400' : 'text-rose-600 dark:text-rose-400 font-semibold'}">
+                                ${remaining >= 0 ? `Resta ${formatCurrency(remaining)}` : `Estorou ${formatCurrency(Math.abs(remaining))}`}
+                            </span>
+                        </div>
+                    `;
+                } else {
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${catInfo.icon} ${catName}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300">Sem limite</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                            <div class="h-full bg-slate-400/50 rounded-full" style="width: 100%"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="text-slate-600 dark:text-slate-300 font-medium">Gasto: ${formatCurrency(spent)}</span>
+                            <button type="button" onclick="openBudgetsModal()" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Definir teto</button>
+                        </div>
+                    `;
+                }
+
+                grid.appendChild(card);
+            });
+
+            if (grid.children.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-4 text-xs text-slate-400">
+                        Nenhum limite por categoria configurado ainda. Clique em "Configurar Metas" para começar.
+                    </div>
+                `;
+            }
+        }
+
+        /**
+         * MODAL DE CONFIGURAÇÃO DE METAS E LIMITES
+         */
+        window.openBudgetsModal = function() {
+            const modal = document.getElementById('budgets-modal');
+            const monthFilter = document.getElementById('filter-month').value;
+            const scopeSelect = document.getElementById('budget-scope-select');
+            const monthOpt = document.getElementById('budget-scope-month-opt');
+
+            if (monthFilter) {
+                const [y, m] = monthFilter.split('-');
+                monthOpt.disabled = false;
+                monthOpt.textContent = `📅 Apenas o mês selecionado (${m}/${y})`;
+                // Se já existe regra específica para este mês, seleciona automaticamente
+                scopeSelect.value = (budgetsData.monthly && budgetsData.monthly[monthFilter]) ? 'month' : 'default';
+            } else {
+                monthOpt.disabled = true;
+                monthOpt.textContent = '📅 Selecione um mês no filtro para regra mensal';
+                scopeSelect.value = 'default';
+            }
+
+            populateBudgetsModalFields();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        function populateBudgetsModalFields() {
+            const scope = document.getElementById('budget-scope-select').value;
+            const monthFilter = document.getElementById('filter-month').value;
+            const scopeDesc = document.getElementById('budget-scope-desc');
+            const clearOverrideBtn = document.getElementById('btn-clear-month-override');
+
+            let targetConfig = budgetsData.default;
+
+            if (scope === 'month' && monthFilter) {
+                const [y, m] = monthFilter.split('-');
+                scopeDesc.textContent = `Regra exclusiva para ${m}/${y} (sobrepõe o padrão)`;
+                targetConfig = budgetsData.monthly[monthFilter] || budgetsData.default;
+                if (budgetsData.monthly[monthFilter]) {
+                    clearOverrideBtn.classList.remove('hidden');
+                } else {
+                    clearOverrideBtn.classList.add('hidden');
+                }
+            } else {
+                scopeDesc.textContent = 'Todos os meses (padrão geral do sistema)';
+                clearOverrideBtn.classList.add('hidden');
+            }
+
+            document.getElementById('input-global-limit').value = targetConfig.globalLimit || '';
+            document.getElementById('input-savings-goal').value = targetConfig.savingsGoal || '';
+
+            const container = document.getElementById('modal-category-inputs');
+            container.innerHTML = '';
+
+            EXPENSE_CATEGORIES.forEach(catName => {
+                const catInfo = CATEGORY_CONFIG[catName] || { icon: '📌' };
+                const currentVal = targetConfig.categories?.[catName] || '';
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700';
+                wrapper.innerHTML = `
+                    <label for="cat-limit-${catName}" class="text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center gap-1.5 truncate">
+                        <span>${catInfo.icon}</span>
+                        <span class="truncate">${catName}</span>
+                    </label>
+                    <div class="relative w-32 flex-shrink-0">
+                        <span class="absolute left-2.5 top-2 text-xs text-slate-400">R$</span>
+                        <input type="number" id="cat-limit-${catName}" data-cat-limit="${catName}" step="0.01" min="0" value="${currentVal}" placeholder="0,00"
+                            class="w-full pl-8 pr-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-right focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                `;
+                container.appendChild(wrapper);
+            });
+        }
+
+        function handleBudgetsFormSubmit(e) {
+            e.preventDefault();
+            const scope = document.getElementById('budget-scope-select').value;
+            const monthFilter = document.getElementById('filter-month').value;
+
+            const globalLimit = Math.max(0, parseFloat(document.getElementById('input-global-limit').value) || 0);
+            const savingsGoal = Math.max(0, parseFloat(document.getElementById('input-savings-goal').value) || 0);
+            const categories = {};
+
+            document.querySelectorAll('[data-cat-limit]').forEach(input => {
+                const catName = input.dataset.catLimit;
+                categories[catName] = Math.max(0, parseFloat(input.value) || 0);
+            });
+
+            const newConfig = { globalLimit, savingsGoal, categories };
+
+            if (scope === 'month' && monthFilter) {
+                budgetsData.monthly[monthFilter] = newConfig;
+                showToast(`Metas salvas exclusivamente para ${monthFilter.split('-').reverse().join('/')}!`);
+            } else {
+                budgetsData.default = newConfig;
+                showToast('Metas mensais padrão atualizadas!');
+            }
+
+            saveBudgets();
+            refreshUI();
+
+            const modal = document.getElementById('budgets-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /**
+         * AÇÕES CRUD (ADICIONAR, EDITAR, ALTERNAR STATUS, EXCLUIR)
+         */
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const editId = document.getElementById('edit-id').value;
+            const description = document.getElementById('desc').value.trim();
+            const amount = parseFloat(document.getElementById('amount').value);
+            const type = document.getElementById('type').value;
+            const category = document.getElementById('category').value;
+            const dueDate = document.getElementById('dueDate').value;
+            const status = document.getElementById('status').value;
+
+            if (!description || isNaN(amount) || amount <= 0 || !dueDate) {
+                showToast('Preencha todos os campos corretamente.', 'error');
+                return;
+            }
+
+            if (editId) {
+                // Atualizar existente
+                const index = transactions.findIndex(t => t.id === editId);
+                if (index !== -1) {
+                    transactions[index] = { id: editId, description, amount, type, category, dueDate, status };
+                    showToast('Lançamento atualizado com sucesso!');
+                }
+                cancelEditMode();
+            } else {
+                // Criar novo
+                const newTransaction = {
+                    id: 'tx-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
+                    description,
+                    amount,
+                    type,
+                    category,
+                    dueDate,
+                    status
+                };
+                transactions.push(newTransaction);
+                showToast('Lançamento adicionado!');
+                document.getElementById('desc').value = '';
+                document.getElementById('amount').value = '';
+            }
+
+            saveTransactions();
+            refreshUI();
+        }
+
+        window.toggleTransactionStatus = function(id) {
+            const item = transactions.find(t => t.id === id);
+            if (!item) return;
+
+            item.status = item.status === 'paid' ? 'pending' : 'paid';
+            saveTransactions();
+            refreshUI();
+
+            showToast(
+                item.status === 'paid'
+                    ? `"${item.description}" marcado como Pago!`
+                    : `"${item.description}" voltou para Pendente.`
+            );
+        };
+
+        window.startEditTransaction = function(id) {
+            const item = transactions.find(t => t.id === id);
+            if (!item) return;
+
+            document.getElementById('edit-id').value = item.id;
+            document.getElementById('desc').value = item.description;
+            document.getElementById('amount').value = item.amount;
+            document.getElementById('type').value = item.type;
+            document.getElementById('category').value = item.category;
+            document.getElementById('dueDate').value = item.dueDate;
+            document.getElementById('status').value = item.status;
+
+            document.getElementById('form-title').innerHTML = `
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                Editando Lançamento
+            `;
+            document.getElementById('btn-submit-form').innerHTML = `
+                <span>Salvar Alterações</span>
+            `;
+            document.getElementById('btn-cancel-edit').classList.remove('hidden');
+
+            // Rolar suavemente até o formulário no mobile
+            document.getElementById('transaction-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+
+        function cancelEditMode() {
+            document.getElementById('edit-id').value = '';
+            document.getElementById('transaction-form').reset();
+            document.getElementById('dueDate').value = getTodayISO();
+
+            document.getElementById('form-title').innerHTML = `
+                <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                Novo Lançamento
+            `;
+            document.getElementById('btn-submit-form').innerHTML = `
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                <span>Adicionar Lançamento</span>
+            `;
+            document.getElementById('btn-cancel-edit').classList.add('hidden');
+        }
+
+        window.deleteTransaction = function(id) {
+            const item = transactions.find(t => t.id === id);
+            if (!item) return;
+
+            showConfirmModal(
+                'Excluir Lançamento',
+                `Deseja realmente excluir "${item.description}" (${formatCurrency(item.amount)})?`,
+                () => {
+                    transactions = transactions.filter(t => t.id !== id);
+                    if (document.getElementById('edit-id').value === id) {
+                        cancelEditMode();
+                    }
+                    saveTransactions();
+                    refreshUI();
+                    showToast('Registro excluído.');
+                }
+            );
+        };
+
+        /**
+         * EXPORTAÇÃO (WHATSAPP, CSV, JSON) E IMPORTAÇÃO
+         */
+        function generateWhatsAppSummary() {
+            const periodItems = getPeriodTransactions();
+            const monthFilter = document.getElementById('filter-month').value;
+            const periodLabel = monthFilter
+                ? `${monthFilter.split('-')[1]}/${monthFilter.split('-')[0]}`
+                : 'Geral';
+
+            let paidIncome = 0;
+            let paidExpense = 0;
+            let pendingItems = [];
+
+            periodItems.forEach(item => {
+                const val = Number(item.amount) || 0;
+                if (item.type === 'income' && item.status === 'paid') paidIncome += val;
+                if (item.type === 'expense') {
+                    if (item.status === 'paid') {
+                        paidExpense += val;
+                    } else {
+                        pendingItems.push(item);
+                    }
+                }
+            });
+
+            const balance = paidIncome - paidExpense;
+            const totalPending = pendingItems.reduce((acc, i) => acc + Number(i.amount), 0);
+
+            // Cálculo de resumo de metas para o WhatsApp
+            const { config } = getActiveBudgetConfig();
+            const totalPeriodExpenses = periodItems
+                .filter(t => t.type === 'expense')
+                .reduce((acc, t) => acc + (Number(t.amount) || 0), 0);
+            const globalLimit = Number(config.globalLimit) || 0;
+
+            let text = `📊 *RESUMO FINANCEIRO (${periodLabel})*\n`;
+            text += `━━━━━━━━━━━━━━━━━━━━\n`;
+            text += `💰 *Saldo Atual:* ${formatCurrency(balance)}\n`;
+            text += `🟢 *Receitas Pagas:* ${formatCurrency(paidIncome)}\n`;
+            text += `🔴 *Despesas Pagas:* ${formatCurrency(paidExpense)}\n`;
+            text += `⏳ *Contas Pendentes:* ${formatCurrency(totalPending)}\n`;
+
+            if (globalLimit > 0) {
+                const pct = Math.round((totalPeriodExpenses / globalLimit) * 100);
+                const statusIcon = pct >= 100 ? '🚨' : (pct >= 80 ? '⚠️' : '🎯');
+                text += `${statusIcon} *Orçamento Mensal:* ${formatCurrency(totalPeriodExpenses)} / ${formatCurrency(globalLimit)} (${pct}%)\n`;
+            }
+
+            if (pendingItems.length > 0) {
+                text += `\n📌 *Próximas Contas a Pagar:*\n`;
+                pendingItems
+                    .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate))
+                    .forEach(p => {
+                        text += `• ${formatDateBR(p.dueDate)} - ${p.description}: *${formatCurrency(p.amount)}*\n`;
+                    });
+            } else {
+                text += `\n✅ *Nenhuma conta pendente!*`;
+            }
+
+            document.getElementById('whatsapp-text').value = text;
+            document.getElementById('direct-whatsapp-link').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+
+            const modal = document.getElementById('whatsapp-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function exportToCSV() {
+            if (transactions.length === 0) {
+                showToast('Não há dados para exportar.', 'error');
+                return;
+            }
+
+            const headers = ['ID', 'Descrição', 'Tipo', 'Categoria', 'Valor (R$)', 'Vencimento', 'Status'];
+            const rows = transactions.map(t => [
+                t.id,
+                `"${t.description.replace(/"/g, '""')}"`,
+                t.type === 'income' ? 'Receita' : 'Despesa',
+                `"${t.category}"`,
+                t.amount.toFixed(2).replace('.', ','),
+                formatDateBR(t.dueDate),
+                t.status === 'paid' ? 'Pago' : 'Pendente'
+            ]);
+
+            // BOM UTF-8 (\uFEFF) garante acentuação correta no Excel brasileiro
+            const csvContent = '\uFEFF' + [headers.join(';'), ...rows.map(r => r.join(';'))].join('\n');
+            downloadBlob(csvContent, `financas_pessoais_${getTodayISO()}.csv`, 'text/csv;charset=utf-8;');
+            showToast('Arquivo CSV (Excel) exportado!');
+        }
+
+        function exportToJSON() {
+            const payload = {
+                version: 2,
+                exportedAt: new Date().toISOString(),
+                transactions,
+                budgets: budgetsData
+            };
+            const jsonContent = JSON.stringify(payload, null, 2);
+            downloadBlob(jsonContent, `backup_financas_${getTodayISO()}.json`, 'application/json');
+            showToast('Backup JSON (com metas) salvo!');
+        }
+
+        function importFromJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                try {
+                    const imported = JSON.parse(event.target.result);
+                    // Suporta tanto o formato legado (Array direto) quanto o formato v2 ({ transactions, budgets })
+                    const importedTransactions = Array.isArray(imported) ? imported : imported.transactions;
+                    const importedBudgets = (!Array.isArray(imported) && imported.budgets) ? imported.budgets : null;
+
+                    if (!Array.isArray(importedTransactions)) throw new Error('Formato inválido');
+
+                    showConfirmModal(
+                        'Restaurar Backup',
+                        `Foram encontrados ${importedTransactions.length} lançamentos${importedBudgets ? ' e configurações de metas' : ''} no arquivo. Deseja substituir seus dados atuais?`,
+                        () => {
+                            transactions = importedTransactions;
+                            saveTransactions();
+                            if (importedBudgets && importedBudgets.default) {
+                                budgetsData = importedBudgets;
+                                saveBudgets();
+                            }
+                            refreshUI();
+                            showToast('Backup restaurado com sucesso!');
+                        }
+                    );
+                } catch (err) {
+                    showToast('Arquivo JSON inválido ou corrompido.', 'error');
+                }
+                e.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function downloadBlob(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        /**
+         * CONTROLE DE TEMA (DARK / LIGHT MODE)
+         */
+        function initTheme() {
+            const savedTheme = localStorage.getItem(THEME_KEY);
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('icon-sun').classList.remove('hidden');
+                document.getElementById('icon-moon').classList.add('hidden');
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+            document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+            document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+        }
+
+        /**
+         * SISTEMA DE SINCRONIZAÇÃO ENTRE DISPOSITIVOS (COMPRESSÃO LZ + QR CODE SVG NATIVO)
+         */
+        const LZStringCompact = (function() {
+            const keyStrUriSafe = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$";
+            const baseReverseDic = {};
+            function getBaseValue(alphabet, character) {
+                if (!baseReverseDic[alphabet]) {
+                    baseReverseDic[alphabet] = {};
+                    for (let i = 0; i < alphabet.length; i++) baseReverseDic[alphabet][alphabet.charAt(i)] = i;
+                }
+                return baseReverseDic[alphabet][character];
+            }
+            function _compress(uncompressed, bitsPerChar, getCharFromInt) {
+                if (uncompressed == null) return "";
+                let i, value, context_dictionary = {}, context_dictionaryToCreate = {},
+                    context_c = "", context_wc = "", context_w = "", context_enlargeIn = 2,
+                    context_dictSize = 3, context_numBits = 2, context_data = [],
+                    context_data_val = 0, context_data_position = 0;
+                for (let ii = 0; ii < uncompressed.length; ii += 1) {
+                    context_c = uncompressed.charAt(ii);
+                    if (!Object.prototype.hasOwnProperty.call(context_dictionary, context_c)) {
+                        context_dictionary[context_c] = context_dictSize++;
+                        context_dictionaryToCreate[context_c] = true;
+                    }
+                    context_wc = context_w + context_c;
+                    if (Object.prototype.hasOwnProperty.call(context_dictionary, context_wc)) {
+                        context_w = context_wc;
+                    } else {
+                        if (Object.prototype.hasOwnProperty.call(context_dictionaryToCreate, context_w)) {
+                            if (context_w.charCodeAt(0) < 256) {
+                                for (i = 0; i < context_numBits; i++) {
+                                    context_data_val = (context_data_val << 1);
+                                    if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+                                    else context_data_position++;
+                                }
+                                value = context_w.charCodeAt(0);
+                                for (i = 0; i < 8; i++) {
+                                    context_data_val = (context_data_val << 1) | (value & 1);
+                                    if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+                                    else context_data_position++;
+                                    value = value >> 1;
+                                }
+                            } else {
+                                value = 1;
+                                for (i = 0; i < context_numBits; i++) {
+                                    context_data_val = (context_data_val << 1) | value;
+                                    if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+                                    else context_data_position++;
+                                    value = 0;
+                                }
+                                value = context_w.charCodeAt(0);
+                                for (i = 0; i < 16; i++) {
+                                    context_data_val = (context_data_val << 1) | (value & 1);
+                                    if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+                                    else context_data_position++;
+                                    value = value >> 1;
+                                }
+                            }
+                            context_enlargeIn--;
+                            if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
+                            delete context_dictionaryToCreate[context_w];
+                        } else {
+                            value = context_dictionary[context_w];
+                            for (i = 0; i < context_numBits; i++) {
+                                context_data_val = (context_data_val << 1) | (value & 1);
+                                if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+                                else context_data_position++;
+                                value = value >> 1;
+                            }
+                        }
+                        context_enlargeIn--;
+                        if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
+                        context_dictionary[context_wc] = context_dictSize++;
+                        context_w = String(context_c);
+                    }
+                }
+                if (context_w !== "") {
+                    if (Object.prototype.hasOwnProperty.call(context_dictionaryToCreate, context_w)) {
+                        if (context_w.charCodeAt(0) < 256) {
+                            for (i = 0; i < context_numBits; i++) {
+                                context_data_val = (context_data_val << 1);
+                                if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+                                else context_data_position++;
+                            }
+                            value = context_w.charCodeAt(0);
+                            for (i = 0; i < 8; i++) {
+                                context_data_val = (context_data_val << 1) | (value & 1);
+                                if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+                                else context_data_position++;
+                                value = value >> 1;
+                            }
+                        } else {
+                            value = 1;
+                            for (i = 0; i < context_numBits; i++) {
+                                context_data_val = (context_data_val << 1) | value;
+                                if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+                                else context_data_position++;
+                                value = 0;
+                            }
+                            value = context_w.charCodeAt(0);
+                            for (i = 0; i < 16; i++) {
+                                context_data_val = (context_data_val << 1) | (value & 1);
+                                if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+                                else context_data_position++;
+                                value = value >> 1;
+                            }
+                        }
+                        context_enlargeIn--;
+                        if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
+                        delete context_dictionaryToCreate[context_w];
+                    } else {
+                        value = context_dictionary[context_w];
+                        for (i = 0; i < context_numBits; i++) {
+                            context_data_val = (context_data_val << 1) | (value & 1);
+                            if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+                            else context_data_position++;
+                            value = value >> 1;
+                        }
+                    }
+                    context_enlargeIn--;
+                    if (context_enlargeIn == 0) { context_enlargeIn = Math.pow(2, context_numBits); context_numBits++; }
+                }
+                value = 2;
+                for (i = 0; i < context_numBits; i++) {
+                    context_data_val = (context_data_val << 1) | (value & 1);
+                    if (context_data_position == bitsPerChar - 1) { context_data_position = 0; context_data.push(getCharFromInt(context_data_val)); context_data_val = 0; }
+                    else context_data_position++;
+                    value = value >> 1;
+                }
+                while (true) {
+                    context_data_val = (context_data_val << 1);
+                    if (context_data_position == bitsPerChar - 1) { context_data.push(getCharFromInt(context_data_val)); break; }
+                    else context_data_position++;
+                }
+                return context_data.join('');
+            }
+            function _decompress(length, resetValue, getNextValue) {
+                let dictionary = [], next, enlargeIn = 4, dictSize = 4, numBits = 3, entry = "", result = [], i, w,
+                    bits, resb, maxpower, power, c, data = { val: getNextValue(0), position: resetValue, index: 1 };
+                for (i = 0; i < 3; i += 1) dictionary[i] = i;
+                bits = 0; maxpower = Math.pow(2, 2); power = 1;
+                while (power != maxpower) {
+                    resb = data.val & data.position; data.position >>= 1;
+                    if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); }
+                    bits |= (resb > 0 ? 1 : 0) * power; power <<= 1;
+                }
+                switch (next = bits) {
+                    case 0:
+                        bits = 0; maxpower = Math.pow(2, 8); power = 1;
+                        while (power != maxpower) {
+                            resb = data.val & data.position; data.position >>= 1;
+                            if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); }
+                            bits |= (resb > 0 ? 1 : 0) * power; power <<= 1;
+                        }
+                        c = String.fromCharCode(bits); break;
+                    case 1:
+                        bits = 0; maxpower = Math.pow(2, 16); power = 1;
+                        while (power != maxpower) {
+                            resb = data.val & data.position; data.position >>= 1;
+                            if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); }
+                            bits |= (resb > 0 ? 1 : 0) * power; power <<= 1;
+                        }
+                        c = String.fromCharCode(bits); break;
+                    case 2: return "";
+                }
+                dictionary[3] = c; w = c; result.push(c);
+                while (true) {
+                    if (data.index > length) return "";
+                    bits = 0; maxpower = Math.pow(2, numBits); power = 1;
+                    while (power != maxpower) {
+                        resb = data.val & data.position; data.position >>= 1;
+                        if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); }
+                        bits |= (resb > 0 ? 1 : 0) * power; power <<= 1;
+                    }
+                    switch (c = bits) {
+                        case 0:
+                            bits = 0; maxpower = Math.pow(2, 8); power = 1;
+                            while (power != maxpower) {
+                                resb = data.val & data.position; data.position >>= 1;
+                                if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); }
+                                bits |= (resb > 0 ? 1 : 0) * power; power <<= 1;
+                            }
+                            dictionary[dictSize++] = String.fromCharCode(bits); c = dictSize - 1; enlargeIn--; break;
+                        case 1:
+                            bits = 0; maxpower = Math.pow(2, 16); power = 1;
+                            while (power != maxpower) {
+                                resb = data.val & data.position; data.position >>= 1;
+                                if (data.position == 0) { data.position = resetValue; data.val = getNextValue(data.index++); }
+                                bits |= (resb > 0 ? 1 : 0) * power; power <<= 1;
+                            }
+                            dictionary[dictSize++] = String.fromCharCode(bits); c = dictSize - 1; enlargeIn--; break;
+                        case 2: return result.join('');
+                    }
+                    if (enlargeIn == 0) { enlargeIn = Math.pow(2, numBits); numBits++; }
+                    if (dictionary[c]) entry = dictionary[c];
+                    else { if (c === dictSize) entry = w + w.charAt(0); else return null; }
+                    result.push(entry);
+                    dictionary[dictSize++] = w + entry.charAt(0);
+                    enlargeIn--; w = entry;
+                    if (enlargeIn == 0) { enlargeIn = Math.pow(2, numBits); numBits++; }
+                }
+            }
+            return {
+                compressToEncodedURIComponent: function(input) {
+                    if (input == null) return "";
+                    return _compress(input, 6, a => keyStrUriSafe.charAt(a));
+                },
+                decompressFromEncodedURIComponent: function(input) {
+                    if (input == null) return "";
+                    if (input == "") return null;
+                    input = input.replace(/ /g, "+");
+                    return _decompress(input.length, 32, index => getBaseValue(keyStrUriSafe, input.charAt(index)));
+                }
+            };
+        })();
+
+        /**
+         * GERADOR DE QR CODE PURO (BYTE MODE, ECC-L, VERSÕES 1 A 20) EM SVG
+         */
+        const NativeQRCodeSVG = (function() {
+            const EXP = new Array(256), LOG = new Array(256);
+            for (let i = 0; i < 8; i++) EXP[i] = 1 << i;
+            for (let i = 8; i < 256; i++) EXP[i] = EXP[i - 4] ^ EXP[i - 5] ^ EXP[i - 6] ^ EXP[i - 8];
+            for (let i = 0; i < 255; i++) LOG[EXP[i]] = i;
+            function gmul(a, b) { return (a === 0 || b === 0) ? 0 : EXP[(LOG[a] + LOG[b]) % 255]; }
+            function rsGenPoly(deg) {
+                let p = [1];
+                for (let i = 0; i < deg; i++) {
+                    const next = new Array(p.length + 1).fill(0);
+                    for (let j = 0; j < p.length; j++) {
+                        next[j] ^= p[j];
+                        next[j + 1] ^= gmul(p[j], EXP[i]);
+                    }
+                    p = next;
+                }
+                return p;
+            }
+            function rsEncode(data, ecLen) {
+                const gen = rsGenPoly(ecLen);
+                const res = data.concat(new Array(ecLen).fill(0));
+                for (let i = 0; i < data.length; i++) {
+                    const coef = res[i];
+                    if (coef !== 0) {
+                        for (let j = 0; j < gen.length; j++) res[i + j] ^= gmul(gen[j], coef);
+                    }
+                }
+                return res.slice(data.length);
+            }
+            // Tabela ECC-L: [totalDataCodewords, ecCodewordsPerBlock, numBlocksGroup1, dataWordsGroup1, numBlocksGroup2, dataWordsGroup2]
+            const VERSIONS = [
+                null,
+                [19, 7, 1, 19, 0, 0], [34, 10, 1, 34, 0, 0], [55, 15, 1, 55, 0, 0], [80, 20, 1, 80, 0, 0],
+                [108, 26, 1, 108, 0, 0], [136, 18, 2, 68, 0, 0], [156, 20, 2, 78, 0, 0], [194, 24, 2, 97, 0, 0],
+                [232, 30, 2, 116, 0, 0], [274, 18, 2, 68, 2, 69], [324, 20, 4, 81, 0, 0], [370, 24, 2, 92, 2, 93],
+                [428, 26, 4, 107, 0, 0], [461, 30, 3, 115, 1, 116], [523, 22, 5, 87, 1, 88], [589, 24, 5, 98, 1, 99],
+                [647, 28, 1, 107, 5, 108], [721, 30, 5, 120, 1, 121], [795, 28, 3, 113, 4, 114], [861, 28, 3, 107, 5, 108]
+            ];
+            const ALIGN_POS = [
+                null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46],
+                [6, 28, 50], [6, 30, 54], [6, 32, 58], [6, 34, 62], [6, 26, 46, 66], [6, 26, 48, 70],
+                [6, 26, 50, 74], [6, 30, 54, 78], [6, 30, 56, 82], [6, 30, 58, 86], [6, 34, 62, 90]
+            ];
+            function generateSVG(text) {
+                const bytes = Array.from(new TextEncoder().encode(text));
+                let ver = 1;
+                for (; ver < VERSIONS.length; ver++) {
+                    const cap = VERSIONS[ver][0] - (ver < 10 ? 2 : 3);
+                    if (bytes.length <= cap) break;
+                }
+                if (ver >= VERSIONS.length) return null; // Muito grande para QR Code simples
+
+                const [totalData, ecPerBlock, b1, d1, b2, d2] = VERSIONS[ver];
+                const bits = [];
+                const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+                pushBits(0b0100, 4); // Byte mode
+                pushBits(bytes.length, ver < 10 ? 8 : 16);
+                bytes.forEach(b => pushBits(b, 8));
+                const maxBits = totalData * 8;
+                for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
+                while (bits.length % 8 !== 0) bits.push(0);
+                const dataWords = [];
+                for (let i = 0; i < bits.length; i += 8) {
+                    let w = 0;
+                    for (let j = 0; j < 8; j++) w = (w << 1) | bits[i + j];
+                    dataWords.push(w);
+                }
+                const pads = [0xEC, 0x11];
+                let pIdx = 0;
+                while (dataWords.length < totalData) dataWords.push(pads[pIdx++ % 2]);
+
+                // Blocos + Reed-Solomon
+                const blocks = [], ecBlocks = [];
+                let offset = 0;
+                for (let i = 0; i < b1; i++) { const blk = dataWords.slice(offset, offset + d1); offset += d1; blocks.push(blk); ecBlocks.push(rsEncode(blk, ecPerBlock)); }
+                for (let i = 0; i < b2; i++) { const blk = dataWords.slice(offset, offset + d2); offset += d2; blocks.push(blk); ecBlocks.push(rsEncode(blk, ecPerBlock)); }
+
+                const finalBytes = [];
+                const maxD = Math.max(d1, d2);
+                for (let i = 0; i < maxD; i++) blocks.forEach(b => { if (i < b.length) finalBytes.push(b[i]); });
+                for (let i = 0; i < ecPerBlock; i++) ecBlocks.forEach(eb => finalBytes.push(eb[i]));
+
+                const size = ver * 4 + 17;
+                const grid = Array.from({ length: size }, () => new Array(size).fill(null));
+                const reserved = Array.from({ length: size }, () => new Array(size).fill(false));
+
+                const placeFinder = (r, c) => {
+                    for (let dr = -1; dr <= 7; dr++) {
+                        for (let dc = -1; dc <= 7; dc++) {
+                            const nr = r + dr, nc = c + dc;
+                            if (nr < 0 || nr >= size || nc < 0 || nc >= size) continue;
+                            const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+                            const inBorder = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+                            const inInner = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+                            grid[nr][nc] = (inOuter && (inBorder || inInner)) ? 1 : 0;
+                            reserved[nr][nc] = true;
+                        }
+                    }
+                };
+                placeFinder(0, 0); placeFinder(0, size - 7); placeFinder(size - 7, 0);
+
+                // Alignment patterns
+                const ap = ALIGN_POS[ver];
+                for (let i = 0; i < ap.length; i++) {
+                    for (let j = 0; j < ap.length; j++) {
+                        const r = ap[i], c = ap[j];
+                        if (reserved[r][c]) continue;
+                        for (let dr = -2; dr <= 2; dr++) {
+                            for (let dc = -2; dc <= 2; dc++) {
+                                grid[r + dr][c + dc] = (Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0)) ? 1 : 0;
+                                reserved[r + dr][c + dc] = true;
+                            }
+                        }
+                    }
+                }
+                // Timing + Dark module + Format reserve
+                for (let i = 8; i < size - 8; i++) {
+                    grid[6][i] = grid[i][6] = (i % 2 === 0) ? 1 : 0;
+                    reserved[6][i] = reserved[i][6] = true;
+                }
+                grid[size - 8][8] = 1; reserved[size - 8][8] = true;
+                for (let i = 0; i < 9; i++) {
+                    if (i !== 6) { reserved[8][i] = reserved[i][8] = true; }
+                }
+                for (let i = 0; i < 8; i++) { reserved[8][size - 1 - i] = reserved[size - 1 - i][8] = true; }
+                if (ver >= 7) {
+                    for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) {
+                        reserved[i][size - 11 + j] = reserved[size - 11 + j][i] = true;
+                    }
+                }
+
+                // Zig-zag placement com Mask 0 ((r + c) % 2 === 0)
+                let bitIdx = 0, dir = -1, col = size - 1;
+                const totalBits = finalBytes.length * 8;
+                while (col > 0) {
+                    if (col === 6) col--;
+                    for (let row = (dir === -1 ? size - 1 : 0); row >= 0 && row < size; row += dir) {
+                        for (let dx = 0; dx < 2; dx++) {
+                            const c = col - dx;
+                            if (!reserved[row][c]) {
+                                let bit = 0;
+                                if (bitIdx < totalBits) {
+                                    bit = (finalBytes[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+                                    bitIdx++;
+                                }
+                                if ((row + c) % 2 === 0) bit ^= 1; // Mask 0
+                                grid[row][c] = bit;
+                            }
+                        }
+                    }
+                    dir = -dir; col -= 2;
+                }
+
+                // Format info para ECC-L (01) + Mask 0 (000) -> 0x77C4
+                const fmt = 0x77C4;
+                const fmtCoords1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+                const fmtCoords2 = [[size-1,8],[size-2,8],[size-3,8],[size-4,8],[size-5,8],[size-6,8],[size-7,8],[8,size-8],[8,size-7],[8,size-6],[8,size-5],[8,size-4],[8,size-3],[8,size-2],[8,size-1]];
+                for (let i = 0; i < 15; i++) {
+                    const b = (fmt >> i) & 1;
+                    grid[fmtCoords1[i][0]][fmtCoords1[i][1]] = b;
+                    grid[fmtCoords2[i][0]][fmtCoords2[i][1]] = b;
+                }
+
+                // Version info (ver >= 7)
+                if (ver >= 7) {
+                    let rem = ver;
+                    for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >> 11) * 0x1F25);
+                    const vBits = (ver << 12) | rem;
+                    for (let i = 0; i < 18; i++) {
+                        const b = (vBits >> i) & 1;
+                        const r = Math.floor(i / 3), c = size - 11 + (i % 3);
+                        grid[r][c] = grid[c][r] = b;
+                    }
+                }
+
+                let paths = '';
+                for (let r = 0; r < size; r++) {
+                    for (let c = 0; c < size; c++) {
+                        if (grid[r][c]) paths += `M${c},${r}h1v1h-1z`;
+                    }
+                }
+                return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" class="w-full h-full"><rect width="${size}" height="${size}" fill="#ffffff"/><path d="${paths}" fill="#0f172a"/></svg>`;
+            }
+            return { generateSVG };
+        })();
+
+        // Empacota e desempacota estado com chaves curtas para máxima compactação do código FP1-
+        function encodeSyncPayload() {
+            const compactTx = transactions.map(t => ({
+                i: t.id,
+                d: t.description,
+                a: Number(t.amount),
+                t: t.type === 'income' ? 1 : 0,
+                c: t.category,
+                u: t.dueDate,
+                s: t.status === 'paid' ? 1 : 0
+            }));
+            const payload = {
+                v: 1,
+                th: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+                tx: compactTx,
+                bg: budgetsData
+            };
+            const compressed = LZStringCompact.compressToEncodedURIComponent(JSON.stringify(payload));
+            return `FP1-${compressed}`;
+        }
+
+        function decodeSyncPayload(rawInput) {
+            if (!rawInput || typeof rawInput !== 'string') return null;
+            let cleaned = rawInput.trim();
+
+            // Se colaram uma URL completa contendo ?sync=..., extrai o parâmetro
+            if (cleaned.includes('sync=')) {
+                try {
+                    const urlObj = new URL(cleaned.startsWith('http') ? cleaned : `https://example.com/${cleaned.replace(/^\?/, '')}`);
+                    const param = urlObj.searchParams.get('sync');
+                    if (param) cleaned = param.trim();
+                } catch (_) {
+                    const match = cleaned.match(/sync=([^&\s]+)/);
+                    if (match) cleaned = decodeURIComponent(match[1]);
+                }
+            }
+
+            if (!cleaned.startsWith('FP1-')) return null;
+            const compressed = cleaned.slice(4);
+            try {
+                const jsonStr = LZStringCompact.decompressFromEncodedURIComponent(compressed);
+                if (!jsonStr) return null;
+                const parsed = JSON.parse(jsonStr);
+                if (!parsed || !Array.isArray(parsed.tx)) return null;
+
+                const restoredTx = parsed.tx.map(item => ({
+                    id: item.i || ('tx-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5)),
+                    description: String(item.d || 'Sem descrição'),
+                    amount: Number(item.a) || 0,
+                    type: item.t === 1 ? 'income' : 'expense',
+                    category: String(item.c || 'Outros'),
+                    dueDate: String(item.u || getTodayISO()),
+                    status: item.s === 1 ? 'paid' : 'pending'
+                }));
+
+                return {
+                    theme: parsed.th || null,
+                    transactions: restoredTx,
+                    budgets: parsed.bg || null
+                };
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function applySyncedData(decoded, mode = 'replace') {
+            if (!decoded) return;
+
+            if (mode === 'replace') {
+                transactions = decoded.transactions;
+                if (decoded.budgets && decoded.budgets.default) {
+                    budgetsData = decoded.budgets;
+                    saveBudgets();
+                }
+                if (decoded.theme) {
+                    const wantDark = decoded.theme === 'dark';
+                    document.documentElement.classList.toggle('dark', wantDark);
+                    localStorage.setItem(THEME_KEY, wantDark ? 'dark' : 'light');
+                    document.getElementById('icon-sun').classList.toggle('hidden', !wantDark);
+                    document.getElementById('icon-moon').classList.toggle('hidden', wantDark);
+                }
+                saveTransactions();
+                refreshUI();
+                showToast(`Sincronização concluída! ${transactions.length} lançamentos carregados.`);
+            } else {
+                // Mesclar sem duplicar por ID (ou assinatura idêntica)
+                const existingIds = new Set(transactions.map(t => t.id));
+                const existingSignatures = new Set(
+                    transactions.map(t => `${t.description}|${t.amount}|${t.dueDate}|${t.type}`)
+                );
+                let addedCount = 0;
+
+                decoded.transactions.forEach(item => {
+                    const sig = `${item.description}|${item.amount}|${item.dueDate}|${item.type}`;
+                    if (!existingIds.has(item.id) && !existingSignatures.has(sig)) {
+                        transactions.push(item);
+                        existingIds.add(item.id);
+                        existingSignatures.add(sig);
+                        addedCount++;
+                    }
+                });
+
+                if (decoded.budgets && decoded.budgets.monthly) {
+                    budgetsData.monthly = { ...budgetsData.monthly, ...decoded.budgets.monthly };
+                    saveBudgets();
+                }
+
+                saveTransactions();
+                refreshUI();
+                showToast(
+                    addedCount > 0
+                        ? `Mesclagem concluída! ${addedCount} novos lançamentos adicionados.`
+                        : 'Nenhum lançamento novo encontrado (todos já existiam).'
+                );
+            }
+        }
+
+        let qrCameraStream = null;
+        let qrScanAnimationFrame = null;
+
+        function stopQRCamera() {
+            if (qrScanAnimationFrame) {
+                cancelAnimationFrame(qrScanAnimationFrame);
+                qrScanAnimationFrame = null;
+            }
+            if (qrCameraStream) {
+                qrCameraStream.getTracks().forEach(track => track.stop());
+                qrCameraStream = null;
+            }
+            const box = document.getElementById('qr-camera-box');
+            if (box) box.classList.add('hidden');
+        }
+
+        function openSyncModal(defaultTab = 'export') {
+            const modal = document.getElementById('sync-modal');
+            const code = encodeSyncPayload();
+            document.getElementById('sync-generated-code').value = code;
+            document.getElementById('sync-stats-label').textContent = `${transactions.length} lançamentos + metas`;
+            document.getElementById('sync-code-size').textContent = `${code.length} chars`;
+
+            // Gera QR Code (com link direto se estiver em http/https, ou apenas o código FP1- se for arquivo local)
+            const isWebHosted = window.location.protocol.startsWith('http');
+            const qrPayload = isWebHosted
+                ? `${window.location.origin}${window.location.pathname}?sync=${encodeURIComponent(code)}`
+                : code;
+
+            const qrContainer = document.getElementById('sync-qr-container');
+            const qrCaption = document.getElementById('sync-qr-caption');
+            const svgMarkup = NativeQRCodeSVG.generateSVG(qrPayload);
+
+            if (svgMarkup) {
+                qrContainer.innerHTML = svgMarkup;
+                qrCaption.textContent = isWebHosted
+                    ? 'Escaneie para abrir e sincronizar no celular'
+                    : 'Escaneie na aba "Ler Código" do outro aparelho';
+            } else {
+                qrContainer.innerHTML = `<div class="text-center text-xs text-slate-500 p-2">Histórico extenso demais para QR Code.<br>Use <strong>Copiar Código</strong> ou <strong>Link Direto</strong>.</div>`;
+                qrCaption.textContent = 'Use o código textual ao lado';
+            }
+
+            switchSyncTab(defaultTab);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function switchSyncTab(tab) {
+            const isExport = tab === 'export';
+            const tabExport = document.getElementById('tab-sync-export');
+            const tabImport = document.getElementById('tab-sync-import');
+            const panelExport = document.getElementById('panel-sync-export');
+            const panelImport = document.getElementById('panel-sync-import');
+
+            if (isExport) {
+                stopQRCamera();
+                tabExport.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 text-violet-600 dark:text-violet-400 shadow-sm transition flex items-center justify-center gap-1.5';
+                tabImport.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center justify-center gap-1.5';
+                panelExport.classList.remove('hidden');
+                panelImport.classList.add('hidden');
+            } else {
+                tabImport.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 text-violet-600 dark:text-violet-400 shadow-sm transition flex items-center justify-center gap-1.5';
+                tabExport.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center justify-center gap-1.5';
+                panelImport.classList.remove('hidden');
+                panelExport.classList.add('hidden');
+            }
+        }
+
+        function updateImportPreview() {
+            const raw = document.getElementById('sync-import-input').value;
+            const previewEl = document.getElementById('sync-import-preview');
+            const actionsEl = document.getElementById('sync-import-actions');
+
+            if (!raw.trim()) {
+                previewEl.classList.add('hidden');
+                actionsEl.classList.add('hidden');
+                actionsEl.classList.remove('flex');
+                return decodeSyncPayload(raw);
+            }
+
+            const decoded = decodeSyncPayload(raw);
+            previewEl.classList.remove('hidden');
+
+            if (decoded) {
+                const totalIncome = decoded.transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+                const totalExpense = decoded.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+
+                previewEl.className = 'p-4 rounded-xl bg-emerald-50/80 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800/50 text-xs space-y-1.5';
+                previewEl.innerHTML = `
+                    <div class="font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                        <span>✅ Código válido pronto para importar!</span>
+                    </div>
+                    <p class="text-emerald-700 dark:text-emerald-200">
+                        • <strong>${decoded.transactions.length}</strong> lançamentos encontrados (Receitas: ${formatCurrency(totalIncome)} | Despesas: ${formatCurrency(totalExpense)})
+                    </p>
+                    <p class="text-emerald-700 dark:text-emerald-200">
+                        • Configurações de metas mensais e limites: <strong>${decoded.budgets ? 'Incluídas' : 'Não incluídas'}</strong>
+                    </p>
+                `;
+                actionsEl.classList.remove('hidden');
+                actionsEl.classList.add('flex');
+            } else {
+                previewEl.className = 'p-3.5 rounded-xl bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800/50 text-xs text-rose-700 dark:text-rose-300';
+                previewEl.innerHTML = `⚠️ Código inválido ou incompleto. Certifique-se de copiar todo o texto começando com <strong>FP1-</strong>.`;
+                actionsEl.classList.add('hidden');
+                actionsEl.classList.remove('flex');
+            }
+            return decoded;
+        }
+
+        function checkURLSyncParameter() {
+            const params = new URLSearchParams(window.location.search);
+            const syncParam = params.get('sync');
+            if (!syncParam) return;
+
+            const decoded = decodeSyncPayload(syncParam);
+            if (!decoded) {
+                showToast('O link de sincronização está corrompido ou incompleto.', 'error');
+                return;
+            }
+
+            const banner = document.getElementById('url-sync-banner');
+            const summary = document.getElementById('url-sync-summary');
+            summary.textContent = `${decoded.transactions.length} lançamentos e metas prontos para importar para este dispositivo.`;
+            banner.classList.remove('hidden');
+
+            const cleanURL = () => {
+                banner.classList.add('hidden');
+                const cleanUrl = `${window.location.origin}${window.location.pathname}`;
+                window.history.replaceState({}, document.title, cleanUrl);
+            };
+
+            document.getElementById('btn-url-sync-replace').onclick = () => {
+                applySyncedData(decoded, 'replace');
+                cleanURL();
+            };
+            document.getElementById('btn-url-sync-merge').onclick = () => {
+                applySyncedData(decoded, 'merge');
+                cleanURL();
+            };
+            document.getElementById('btn-url-sync-dismiss').onclick = cleanURL;
+        }
+
+        /**
+         * INICIALIZAÇÃO E EVENT LISTENERS
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadTransactions();
+            loadBudgets();
+
+            // Definir data padrão de hoje no formulário e mês atual no filtro
+            document.getElementById('dueDate').value = getTodayISO();
+            document.getElementById('filter-month').value = getCurrentMonthISO();
+
+            // Renderização inicial
+            refreshUI();
+
+            // Verifica se o site foi aberto com ?sync=CODIGO na URL
+            checkURLSyncParameter();
+
+            // Eventos do Modal de Sincronização entre Dispositivos
+            document.getElementById('btn-open-sync').addEventListener('click', () => openSyncModal('export'));
+            document.getElementById('close-sync-modal').addEventListener('click', () => {
+                stopQRCamera();
+                document.getElementById('sync-modal').classList.add('hidden');
+                document.getElementById('sync-modal').classList.remove('flex');
+            });
+            document.getElementById('tab-sync-export').addEventListener('click', () => switchSyncTab('export'));
+            document.getElementById('tab-sync-import').addEventListener('click', () => switchSyncTab('import'));
+
+            document.getElementById('btn-copy-sync-code').addEventListener('click', () => {
+                const textarea = document.getElementById('sync-generated-code');
+                textarea.select();
+                textarea.setSelectionRange(0, 99999);
+                try {
+                    document.execCommand('copy');
+                    showToast('Código de sincronização copiado!');
+                } catch (_) {
+                    showToast('Selecione e copie o código manualmente.', 'error');
+                }
+            });
+
+            document.getElementById('btn-copy-sync-link').addEventListener('click', () => {
+                const code = document.getElementById('sync-generated-code').value;
+                const fullLink = `${window.location.origin}${window.location.pathname}?sync=${encodeURIComponent(code)}`;
+                const tempInput = document.createElement('textarea');
+                tempInput.value = fullLink;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                tempInput.setSelectionRange(0, 99999);
+                try {
+                    document.execCommand('copy');
+                    showToast('Link direto com código copiado! Abra-o no outro dispositivo.');
+                } catch (_) {
+                    showToast('Não foi possível copiar o link.', 'error');
+                }
+                document.body.removeChild(tempInput);
+            });
+
+            document.getElementById('sync-import-input').addEventListener('input', updateImportPreview);
+
+            document.getElementById('btn-sync-merge').addEventListener('click', () => {
+                const decoded = updateImportPreview();
+                if (!decoded) return;
+                applySyncedData(decoded, 'merge');
+                document.getElementById('sync-modal').classList.add('hidden');
+                document.getElementById('sync-modal').classList.remove('flex');
+            });
+
+            document.getElementById('btn-sync-replace').addEventListener('click', () => {
+                const decoded = updateImportPreview();
+                if (!decoded) return;
+                showConfirmModal(
+                    'Substituir Dados Atuais',
+                    `Isso substituirá todos os dados deste dispositivo pelos ${decoded.transactions.length} lançamentos do código. Continuar?`,
+                    () => {
+                        applySyncedData(decoded, 'replace');
+                        document.getElementById('sync-modal').classList.add('hidden');
+                        document.getElementById('sync-modal').classList.remove('flex');
+                    }
+                );
+            });
+
+            // Leitura de QR Code via Câmera (BarcodeDetector API nativa)
+            document.getElementById('btn-start-qr-camera').addEventListener('click', async () => {
+                if (!('BarcodeDetector' in window)) {
+                    showToast('Seu navegador não suporta leitor de QR na câmera. Use "Ler Foto de QR Code" ou cole o código.', 'error');
+                    return;
+                }
+                try {
+                    const detector = new BarcodeDetector({ formats: ['qr_code'] });
+                    qrCameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                    const video = document.getElementById('qr-video-preview');
+                    video.srcObject = qrCameraStream;
+                    await video.play();
+                    document.getElementById('qr-camera-box').classList.remove('hidden');
+
+                    const scanLoop = async () => {
+                        if (!qrCameraStream) return;
+                        try {
+                            const codes = await detector.detect(video);
+                            if (codes.length > 0 && codes[0].rawValue) {
+                                document.getElementById('sync-import-input').value = codes[0].rawValue;
+                                stopQRCamera();
+                                updateImportPreview();
+                                showToast('QR Code lido com sucesso!');
+                                return;
+                            }
+                        } catch (_) {}
+                        qrScanAnimationFrame = requestAnimationFrame(scanLoop);
+                    };
+                    scanLoop();
+                } catch (err) {
+                    showToast('Não foi possível acessar a câmera.', 'error');
+                }
+            });
+
+            document.getElementById('btn-stop-qr-camera').addEventListener('click', stopQRCamera);
+
+            // Leitura de QR Code a partir de imagem/print
+            document.getElementById('input-qr-image').addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                if (!('BarcodeDetector' in window)) {
+                    showToast('Leitura de imagem QR indisponível neste navegador. Cole o texto FP1- diretamente.', 'error');
+                    e.target.value = '';
+                    return;
+                }
+                try {
+                    const bitmap = await createImageBitmap(file);
+                    const detector = new BarcodeDetector({ formats: ['qr_code'] });
+                    const codes = await detector.detect(bitmap);
+                    if (codes.length > 0 && codes[0].rawValue) {
+                        document.getElementById('sync-import-input').value = codes[0].rawValue;
+                        updateImportPreview();
+                        showToast('QR Code extraído da imagem!');
+                    } else {
+                        showToast('Nenhum QR Code encontrado nesta imagem.', 'error');
+                    }
+                } catch (_) {
+                    showToast('Erro ao processar a imagem do QR Code.', 'error');
+                }
+                e.target.value = '';
+            });
+
+            // Eventos do Formulário
+            document.getElementById('transaction-form').addEventListener('submit', handleFormSubmit);
+            document.getElementById('btn-cancel-edit').addEventListener('click', cancelEditMode);
+
+            // Eventos do Modal de Metas e Limites
+            document.getElementById('btn-open-budgets').addEventListener('click', openBudgetsModal);
+            document.getElementById('btn-edit-budgets-inline').addEventListener('click', openBudgetsModal);
+            document.getElementById('close-budgets-modal').addEventListener('click', () => {
+                document.getElementById('budgets-modal').classList.add('hidden');
+                document.getElementById('budgets-modal').classList.remove('flex');
+            });
+            document.getElementById('cancel-budgets-modal').addEventListener('click', () => {
+                document.getElementById('budgets-modal').classList.add('hidden');
+                document.getElementById('budgets-modal').classList.remove('flex');
+            });
+            document.getElementById('budget-scope-select').addEventListener('change', populateBudgetsModalFields);
+            document.getElementById('budgets-form').addEventListener('submit', handleBudgetsFormSubmit);
+
+            document.getElementById('btn-sum-categories-to-global').addEventListener('click', () => {
+                let sum = 0;
+                document.querySelectorAll('[data-cat-limit]').forEach(input => {
+                    sum += Math.max(0, parseFloat(input.value) || 0);
+                });
+                document.getElementById('input-global-limit').value = sum.toFixed(2);
+                showToast(`Orçamento global atualizado para ${formatCurrency(sum)}`);
+            });
+
+            document.getElementById('btn-clear-month-override').addEventListener('click', () => {
+                const monthFilter = document.getElementById('filter-month').value;
+                if (monthFilter && budgetsData.monthly[monthFilter]) {
+                    delete budgetsData.monthly[monthFilter];
+                    saveBudgets();
+                    populateBudgetsModalFields();
+                    refreshUI();
+                    showToast('Regra exclusiva deste mês removida. Usando padrão.');
+                }
+            });
+
+            // Eventos de Filtro
+            document.querySelectorAll('.status-tab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.status-tab').forEach(b => {
+                        b.className = 'status-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+                    });
+                    btn.className = 'status-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm transition';
+                    currentStatusFilter = btn.dataset.filterStatus;
+                    renderTransactionsTable();
+                });
+            });
+
+            document.getElementById('filter-search').addEventListener('input', renderTransactionsTable);
+            document.getElementById('filter-type').addEventListener('change', renderTransactionsTable);
+            document.getElementById('filter-month').addEventListener('change', refreshUI);
+            document.getElementById('btn-clear-month').addEventListener('click', () => {
+                document.getElementById('filter-month').value = '';
+                refreshUI();
+            });
+
+            // Eventos de Tema e Exportação
+            document.getElementById('btn-theme-toggle').addEventListener('click', toggleTheme);
+            document.getElementById('btn-whatsapp').addEventListener('click', generateWhatsAppSummary);
+            document.getElementById('close-whatsapp-modal').addEventListener('click', () => {
+                document.getElementById('whatsapp-modal').classList.add('hidden');
+                document.getElementById('whatsapp-modal').classList.remove('flex');
+            });
+
+            // Copiar texto WhatsApp usando execCommand para compatibilidade universal
+            document.getElementById('copy-whatsapp-btn').addEventListener('click', () => {
+                const textarea = document.getElementById('whatsapp-text');
+                textarea.select();
+                textarea.setSelectionRange(0, 99999);
+                try {
+                    document.execCommand('copy');
+                    showToast('Resumo copiado para a área de transferência!');
+                } catch (err) {
+                    showToast('Não foi possível copiar automaticamente.', 'error');
+                }
+            });
+
+            // Dropdown de Backup
+            const backupBtn = document.getElementById('btn-backup-menu');
+            const backupMenu = document.getElementById('backup-menu');
+            backupBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                backupMenu.classList.toggle('hidden');
+            });
+            document.addEventListener('click', () => backupMenu.classList.add('hidden'));
+
+            document.getElementById('btn-export-csv').addEventListener('click', exportToCSV);
+            document.getElementById('btn-export-json').addEventListener('click', exportToJSON);
+            document.getElementById('input-import-json').addEventListener('change', importFromJSON);
+
+            // Restaurar dados de exemplo
+            document.getElementById('btn-reset-demo').addEventListener('click', () => {
+                showConfirmModal(
+                    'Restaurar Dados de Exemplo',
+                    'Isso substituirá os lançamentos atuais pelos dados de demonstração. Continuar?',
+                    () => {
+                        transactions = getDefaultSeedData();
+                        saveTransactions();
+                        refreshUI();
+                        showToast('Dados de exemplo restaurados!');
+                    }
+                );
+            });
+        });
+    </script>
+</body>
+</html>
